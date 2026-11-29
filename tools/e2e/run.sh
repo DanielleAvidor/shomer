@@ -21,12 +21,18 @@ send() { # $1 = sender, $2 = text, $3 = label, $4 = "expect" if Shomer should po
   adb emu sms send "$1" "$2"
   if [ "${4:-}" = "expect" ]; then   # the emulated modem is slow: wait until the notification is really there
     for i in $(seq 1 45); do adb shell dumpsys notification --noredact | grep -q "pkg=il.shomer" && break; sleep 1; done
+    adb exec-out screencap -p > "$OUT/$3-heads-up.png"   # right away: the banner disappears after a few seconds
     sleep 2
   else
     sleep 15
+    adb exec-out screencap -p > "$OUT/$3-heads-up.png"
   fi
-  adb exec-out screencap -p > "$OUT/$3-heads-up.png"
-  adb shell cmd statusbar expand-notifications; sleep 2
+  # Open the notification shade and make sure it is really open before taking the picture; retry if it is not.
+  for try in 1 2 3 4 5 6; do
+    adb shell cmd statusbar expand-notifications; sleep 3
+    if [ "${4:-}" != "expect" ] || adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q "אל תלחצו"; then break; fi
+    adb shell cmd statusbar collapse; sleep 2
+  done
   adb exec-out screencap -p > "$OUT/$3-shade.png"
   adb shell cmd statusbar collapse; sleep 1
 }
