@@ -20,8 +20,10 @@ An alert is raised on its own only when there is a reason: for SMS on "don't cli
 | Scams are never reported as "official address" | Corpus: 0 of 36. Hard "don't click": 25 of 36; the rest are "could not check" | `python eval/run_eval.py` |
 | The Android engine behaves like the Python engine | The Kotlin file is compiled on a plain JVM and run on 490 messages: 0 differences | `tools/kotlin-parity/`, workflow *Tests* |
 | The Android app builds and its unit tests pass | GitHub Actions | workflow *Android debug APK* |
-| On Android, the background agent alerts without the app being opened, and stays quiet on an ordinary message | An emulator in CI receives a fake SMS; the job fails unless exactly one alert appears; screenshots, a recording and the notification text are saved | `docs/proof/`, workflow *Android on an emulator* |
+| On Android, the background agent alerts without the app being opened, and stays quiet on an ordinary message | An emulator in CI receives a fake SMS; the job fails unless exactly one alert appears; screenshots, a recording and the notification text are saved | `docs/proof/`, workflow *Android on an emulator* (see the note below the table) |
 | The message text is not stored | A test reads the database columns; the Android history stores only the app, the time and Shomer's own explanation | `tests/test_server.py`, `History.kt` |
+
+Note on the emulator pictures. The emulator receives two messages in a row, a scam first and an ordinary one second. In `03-ordinary-shade.png` the Shomer alert you can see is the one from the scam message: the first alert is still in the shade when the second picture is taken. The ordinary message raised no alert of its own. The check that decides this is the log, not the picture: `app-decisions.txt` shows `alert=false` for the ordinary message, and `shomer-notifications.txt` lists a single Shomer notification. The CI job fails unless exactly one alert appears. Pictures of the banner that pops up for a few seconds are not kept, because the emulator never caught them reliably.
 
 Running the app on an emulator found two crashes that the unit tests could not see (Android's regular expressions are stricter than the JVM's).
 
