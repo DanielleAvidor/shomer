@@ -6,9 +6,9 @@
 
 **[Try the live demo](https://danielleavidor.github.io/shomer/)** (a phone lock screen) · **[Product requirements (PRD)](docs/PRD.md)** · **[Research synthesis](docs/research/synthesis.md)** · **[Market research](docs/research/market.md)** · **[Threat landscape](docs/research/threat-landscape.md)** · **[What five AI role-play reviewers rejected](docs/reviews/)**
 
-<p align="center"><img src="docs/proof/02-scam-shade.png" alt="Shomer's notification on an Android emulator: do not click the link" width="220"></p>
+<p align="center"><img src="docs/img/scam-alert.png" alt="Shomer's notification on an Android emulator: do not click the link" width="420"></p>
 
-*Real output: an Android emulator in CI received a fake scam SMS and Shomer raised this alert. An ordinary message raised none ([evidence](docs/proof/)).*
+*Real output: an Android emulator in CI received a fake scam SMS and Shomer raised this alert (cropped from the full screenshot in `docs/proof/`). An ordinary message raised none ([evidence](docs/proof/)).*
 
 
 ## What I decided, and what I learned
