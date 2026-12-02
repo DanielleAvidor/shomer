@@ -99,6 +99,8 @@ The relative who today answers "is this real?". Working assumptions **[Hypothesi
 
 **Before claiming any difference publicly:** run the same real messages through Phishy, ScanMySMS, Fisherman and Google Messages and record how each behaves.
 
+**Status (2026-12-02):** not done. Phishy has a free web checker, but its terms limit use to personal checks of your own messages and bar competitive use, so I did not run the 20 messages through it. I drafted a request for permission to the developer; until it is answered, no claim here about how Phishy behaves on these messages. The template is ready in `docs/research/phishy-comparison.md`.
+
 ### Strategic note
 Platform vendors are expanding built-in detection and will likely make basic detection a default. The durable value is therefore the verified official route, Israeli coverage and the family loop, not detection alone.
 
