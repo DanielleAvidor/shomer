@@ -30,6 +30,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 430, "height": 900}, locale="he-IL")
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     pg.goto(f"http://127.0.0.1:{port}/")
     pg.click("#tab-check")
     for text in MESSAGES:
@@ -37,10 +38,13 @@ with sync_playwright() as p:
         pg.fill("#msg", text)
         pg.click("#go")
         try:
-            pg.wait_for_function("t => document.querySelector('#out').innerText.includes(t)", arg=want, timeout=150000)
+            pg.locator("#out").filter(has_text=want).wait_for(timeout=150000)
         except Exception:
             pass
-        pg.wait_for_function("!document.querySelector('#go').disabled", timeout=30000)
+        pg.locator("#go").wait_for(state="visible", timeout=30000)
+        for _ in range(60):
+            if pg.locator("#go").is_enabled(): break
+            pg.wait_for_timeout(500)
         got = pg.inner_text("#out")
         ok = want in got
         print(("OK  " if ok else "FAIL"), want, "<-", text[:50])

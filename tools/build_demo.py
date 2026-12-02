@@ -98,6 +98,8 @@ def _check(text):
 out = html.replace("/static/fonts/", "fonts/")
 out = out.replace("בדמו הזה ההודעה נבדקת בשרת שרץ על המחשב שלכם, והטקסט שלה לא נשמר.",
                   "הבדיקה רצה בדפדפן שלכם, עם אותו מנוע של האפליקציה, וההודעה לא נשלחת לשום מקום. בפעם הראשונה לוקח כמה שניות עד שהמנוע נטען.")
+# WebAssembly (Pyodide) needs this one extra permission; eval of strings stays blocked.
+out = out.replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'", 1)
 out = out.replace("<script>", SHIM + "<script>", 1)
 dest = ROOT / "docs"
 (dest / "fonts").mkdir(exist_ok=True)
