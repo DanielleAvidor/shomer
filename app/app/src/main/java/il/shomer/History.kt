@@ -17,6 +17,7 @@ object History {
     data class Entry(
         val ts: Long, val app: String, val alert: Boolean, val verdict: String,
         val headline: String, val advice: String, val reasons: List<String>, val officialUrl: String,
+        val hasLink: Boolean = false, val contextQuestion: String = "",
     )
 
     private const val PREFS = "shomer_history"
@@ -37,7 +38,7 @@ object History {
         editor.putInt("alerts", (if (sameDay) p.getInt("alerts", 0) else 0) + if (alert) 1 else 0)
         if (enabled(c)) {
             val e = JSONObject().put("ts", System.currentTimeMillis()).put("app", app).put("alert", alert).put("verdict", r.verdict.key)
-            if (alert) e.put("headline", r.headline).put("advice", r.advice).put("reasons", JSONArray(r.reasons.take(4))).put("url", r.officialUrl ?: "")
+            if (alert) e.put("headline", r.headline).put("advice", r.advice).put("reasons", JSONArray(r.reasons.take(4))).put("url", r.officialUrl ?: "").put("link", r.links.isNotEmpty()).put("ctx", r.contextQuestion)
             val old = try { JSONArray(p.getString("items", "[]")) } catch (x: Exception) { JSONArray() }
             val all = JSONArray().put(e)
             for (i in 0 until minOf(old.length(), MAX - 1)) all.put(old.get(i))
@@ -57,7 +58,7 @@ object History {
             val o = arr.getJSONObject(i)
             val rs = o.optJSONArray("reasons")
             Entry(o.optLong("ts"), o.optString("app"), o.optBoolean("alert"), o.optString("verdict"), o.optString("headline"), o.optString("advice"),
-                if (rs == null) emptyList() else List(rs.length()) { rs.getString(it) }, o.optString("url"))
+                if (rs == null) emptyList() else List(rs.length()) { rs.getString(it) }, o.optString("url"), o.optBoolean("link"), o.optString("ctx"))
         }
     }
 

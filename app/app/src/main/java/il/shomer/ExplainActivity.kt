@@ -19,6 +19,8 @@ class ExplainActivity : AppCompatActivity() {
         val reasons = intent.getStringArrayExtra(REASONS)?.toList().orEmpty()
         val url = intent.getStringExtra(URL).orEmpty()
         val verdict = intent.getStringExtra(VERDICT).orEmpty()
+        val hasLink = intent.getBooleanExtra(HAS_LINK, false)
+        val contextQuestion = intent.getStringExtra(CONTEXT).orEmpty()
         val (fg, bg) = when (verdict) {
             Verdict.DONT_CLICK.key -> Ui.RED to Ui.RED_BG
             Verdict.MATCHES_OFFICIAL.key -> Ui.INDIGO to Ui.INDIGO_BG
@@ -39,6 +41,31 @@ class ExplainActivity : AppCompatActivity() {
             val sms = FamilyContact.smsIntent(this, share)
             try { startActivity(sms ?: chooser) } catch (e: Exception) { startActivity(chooser) }
         }, Ui.lp(this, 10))
+        if (contextQuestion.isNotBlank()) {
+            val answer = Ui.text(this, "", 16f, false, Ui.SOFT)
+            val ctx = Ui.card(this).apply {
+                addView(Ui.text(context, "שאלה שעוזרת להחליט", 18f, true))
+                addView(Ui.text(context, contextQuestion, 17f, true), Ui.lp(context, 6))
+                val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+                row.addView(Ui.button(context, "כן", "ghost") { answer.text = "גם אם ציפיתם לזה, היכנסו דרך האתר או האפליקציה הרשמיים ולא דרך ההודעה." }, LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(Ui.button(context, "לא", "ghost") { answer.text = "אם לא ציפיתם לזה, זו עוד סיבה לא ללחוץ. היכנסו רק דרך האתר או האפליקציה הרשמיים." }, LinearLayout.LayoutParams(0, -2, 1f))
+                addView(row, Ui.lp(context, 10))
+                addView(answer, Ui.lp(context, 8))
+            }
+            col.addView(ctx, Ui.lp(this, 16))
+        }
+        if (hasLink && verdict != Verdict.MATCHES_OFFICIAL.key) {
+            val clicked = Ui.card(this).apply {
+                addView(Ui.text(context, "כבר לחצתי על הקישור", 18f, true))
+                for (line in listOf(
+                    "אל תכניסו שום פרט נוסף",
+                    "אם הזנתם פרטי כרטיס אשראי, התקשרו מיד לחברת האשראי וחסמו את הכרטיס",
+                    "אם הזנתם סיסמה, החליפו אותה עכשיו, וגם בכל מקום שבו השתמשתם באותה סיסמה",
+                    "ספרו למשפחה, ודווחו למוקד הסייבר הלאומי בטלפון 119",
+                )) addView(Ui.text(context, "• $line", 16f, false, Ui.SOFT), Ui.lp(context, 6))
+            }
+            col.addView(clicked, Ui.lp(this, 16))
+        }
         if (reasons.isNotEmpty()) {
             val why = Ui.card(this).apply {
                 addView(Ui.text(context, "למה", 18f, true))
@@ -53,13 +80,16 @@ class ExplainActivity : AppCompatActivity() {
     companion object {
         private const val HEADLINE = "headline"; private const val ADVICE = "advice"; private const val REASONS = "reasons"
         private const val URL = "url"; private const val VERDICT = "verdict"
+        private const val HAS_LINK = "has_link"; private const val CONTEXT = "context"
 
         fun intentFor(c: Context, r: CheckResult) = Intent(c, ExplainActivity::class.java)
             .putExtra(HEADLINE, r.headline).putExtra(ADVICE, r.advice).putExtra(REASONS, r.reasons.take(4).toTypedArray())
             .putExtra(URL, r.officialUrl ?: "").putExtra(VERDICT, r.verdict.key)
+            .putExtra(HAS_LINK, r.links.isNotEmpty()).putExtra(CONTEXT, r.contextQuestion)
 
         fun intentFor(c: Context, e: History.Entry) = Intent(c, ExplainActivity::class.java)
             .putExtra(HEADLINE, e.headline).putExtra(ADVICE, e.advice).putExtra(REASONS, e.reasons.toTypedArray())
             .putExtra(URL, e.officialUrl).putExtra(VERDICT, e.verdict)
+            .putExtra(HAS_LINK, e.hasLink).putExtra(CONTEXT, e.contextQuestion)
     }
 }
