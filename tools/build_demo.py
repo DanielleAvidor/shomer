@@ -2,7 +2,8 @@
 
 The page is the same file the local server serves (shomer/static/index.html). Here the /api calls are answered in the
 browser from results the real Python engine produced for the example messages, so what you see is real engine output,
-but the static page can only check those examples. Run:  python tools/build_demo.py
+and any other message is checked in the browser by the same Python engine, run with Pyodide (the site workflow copies Pyodide and the
+engine files next to the page). Run:  python tools/build_demo.py
 """
 import json, re, shutil, sys
 from pathlib import Path
@@ -33,13 +34,47 @@ SHIM = """<script>
 (() => {
   const T = %s;
   const json = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers: {"Content-Type": "application/json"}});
-  const unknown = {applicable: false, verdict: "cant_verify", headline_he: "הדמו הזה בודק רק את ההודעות לדוגמה",
-    advice_he: "האתר הזה בודק רק את ההודעות לדוגמה. את הגרסה המלאה, שבודקת כל הודעה, מריצים על המחשב לפי ההוראות בעמוד הפרויקט בגיטהאב.",
+  const unknown = {applicable: false, verdict: "cant_verify", headline_he: "הבדיקה המלאה לא נטענה בדפדפן הזה",
+    advice_he: "אפשר לנסות שוב בעוד רגע, או לבדוק את ההודעות לדוגמה. את הגרסה המלאה אפשר גם להריץ על המחשב לפי ההוראות בעמוד הפרויקט בגיטהאב.",
     reasons_he: [], links: [], claimed_orgs: [], signals_he: [], signal_ids: [], steps_he: [], certain: false};
+  const realFetch = window.fetch.bind(window);
+  /* The full check: the Python engine itself, running in this browser through Pyodide (same files as the app's reference engine). Loaded in the background. */
+  let engine = null;
+  const loadEngine = () => engine || (engine = (async () => {
+    await new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "pyodide/pyodide.js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+    const py = await loadPyodide({indexURL: "pyodide/"});
+    const files = ["shomer/__init__.py", "shomer/engine.py", "shomer/agent.py", "shomer/data/directory.json"];
+    py.FS.mkdirTree("/app/shomer/data");
+    for (const f of files) { const r = await realFetch("engine/" + f); if (!r.ok) throw new Error(f); py.FS.writeFile("/app/" + f, await r.text()); }
+    py.runPython(`
+import sys, json
+sys.path.insert(0, "/app")
+from shomer.engine import Engine
+from shomer.agent import should_alert
+_E = Engine("/app/shomer/data/directory.json")
+def _check(text):
+    r = _E.check(text)
+    d = r.to_dict()
+    d["alert"] = should_alert(r, strict=False)
+    d["alert_strict"] = should_alert(r, strict=True)
+    d["event_id"] = None
+    return json.dumps(d, ensure_ascii=False)
+`);
+    const check = py.globals.get("_check");
+    return t => JSON.parse(check(t));
+  })());
+  window.__shomerEngine = loadEngine;
+  setTimeout(() => loadEngine().catch(() => {}), 1500);
+  const runFull = async text => {
+    const timeout = new Promise((_, bad) => setTimeout(() => bad(new Error("timeout")), 120000));
+    try { const c = await Promise.race([loadEngine(), timeout]); return c(text); } catch (e) { engine = null; return null; }
+  };
   window.fetch = async (u, o = {}) => {
+    if (!String(u).startsWith("/api/")) return realFetch(u, o);
     const body = o.body ? JSON.parse(o.body) : {};
     if (u === "/api/ingest" || u === "/api/check") {
-      const r = T[body.text];
+      let r = T[body.text];
+      if (!r && body.text) r = await runFull(body.text);
       if (!r) return json(u === "/api/check" ? unknown : {error: true}, u === "/api/check" ? 200 : 500);
       const out = {...r}; out.alert = body.channel === "sms" ? r.alert : r.alert_strict; return json(out);
     }
@@ -62,7 +97,7 @@ SHIM = """<script>
 
 out = html.replace("/static/fonts/", "fonts/")
 out = out.replace("בדמו הזה ההודעה נבדקת בשרת שרץ על המחשב שלכם, והטקסט שלה לא נשמר.",
-                  "זהו דמו סטטי: הוא בודק רק את ההודעות לדוגמה. את הגרסה המלאה, שבודקת כל הודעה, מריצים על המחשב לפי ההוראות בעמוד הפרויקט בגיטהאב.")
+                  "הבדיקה רצה בדפדפן שלכם, עם אותו מנוע של האפליקציה, וההודעה לא נשלחת לשום מקום. בפעם הראשונה לוקח כמה שניות עד שהמנוע נטען.")
 out = out.replace("<script>", SHIM + "<script>", 1)
 dest = ROOT / "docs"
 (dest / "fonts").mkdir(exist_ok=True)

@@ -4,7 +4,7 @@ name: Demo site
 on:
   push:
     branches: [main]
-    paths: ["docs/index.html", "docs/fonts/**", ".github/workflows/pages.yml"]
+    paths: ["docs/index.html", "docs/fonts/**", "shomer/**", "tools/build_demo.py", "tools/site_smoke.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,23 @@ jobs:
       - uses: actions/checkout@v4
       - name: Only the demo goes on the site
         run: mkdir site && cp docs/index.html site/ && cp -r docs/fonts site/fonts
+      - name: The engine files the page runs in the browser (same files as the repo, no copy to keep in sync)
+        run: |
+          mkdir -p site/engine/shomer/data
+          cp shomer/__init__.py shomer/engine.py shomer/agent.py site/engine/shomer/
+          cp shomer/data/directory.json site/engine/shomer/data/
+      - name: Pyodide (Python in the browser), served from the same site so the page makes no third-party request
+        run: |
+          mkdir pyo && cd pyo && npm init -y >/dev/null && npm install pyodide@0.27.2 >/dev/null
+          mkdir -p ../site/pyodide
+          cp node_modules/pyodide/pyodide.js node_modules/pyodide/pyodide.asm.js node_modules/pyodide/pyodide.asm.wasm node_modules/pyodide/python_stdlib.zip node_modules/pyodide/pyodide-lock.json ../site/pyodide/
+          du -sh ../site/pyodide
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Browser test of the built site (messages that are not examples must get the engine's own answer)
+        run: |
+          pip install playwright >/dev/null && playwright install --with-deps chromium >/dev/null
+          python tools/site_smoke.py site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
