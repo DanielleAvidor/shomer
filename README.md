@@ -28,6 +28,7 @@ The engine, 11 verified organizations, the Hebrew demo and an Android app work. 
 
 ## Limits
 
+- **No real link between two phones.** The family part is a ready-made message that the protected person sends herself to one chosen relative. The "family" tab in the demo shows invented data. Pairing by code, accounts and push alerts are not built (PRD section 10).
 - **Never run on a physical phone.** The first real phone blocked the install. Another route is needed; see PRD section 9.
 - **Accuracy on real messages is unknown.** The test messages were written by the person who wrote the rules, so they guard against regressions but do not measure accuracy. 0 misses in 36 scams is still consistent with a true miss rate of about 8%.
 - **Friction.** 4 of 19 legitimate messages raise an SMS alert, and 7 of 12 legitimate messages with a link end as "could not check".

@@ -154,19 +154,35 @@ class MainActivity : AppCompatActivity() {
     // ---------- family ----------
     private fun family(col: LinearLayout) {
         col.addView(Ui.text(this, "המשפחה", 24f, true), Ui.lp(this, 16))
-        col.addView(Ui.text(this, "אפשר לשלוח לבן משפחה עדכון כשהודעה כמעט בוודאות הונאה. זה כבוי עד שמגדירים כתובת שרת.", 17f, false, Ui.SOFT), Ui.lp(this, 6))
+        col.addView(Ui.text(this, "אפשר לבחור בן משפחה אחד. אחרי תוצאה מסוכנת יופיע כפתור לשליחת הודעה מוכנה אליו. ההודעה נשלחת רק כשלוחצים על שליחה, ואין חיבור אוטומטי בין הטלפונים.", 17f, false, Ui.SOFT), Ui.lp(this, 6))
+        fun field(hintText: String, value: String, type: Int) = EditText(this).apply {
+            hint = hintText; textSize = 18f; setTextColor(Ui.INK); inputType = type; setText(value)
+            background = Ui.shape(context, Ui.SHEET, 14, Ui.LINE_STRONG, 2); val p = Ui.dp(context, 14); setPadding(p, p, p, p)
+        }
+        val nameField = field("שם בן או בת המשפחה, למשל דנה", FamilyContact.name(this), InputType.TYPE_CLASS_TEXT)
+        val phoneField = field("נייד, למשל 050-1234567", FamilyContact.phone(this), InputType.TYPE_CLASS_PHONE)
+        col.addView(nameField, Ui.lp(this, 14))
+        col.addView(phoneField, Ui.lp(this, 10))
+        val status = Ui.text(this, "", 16f, false, Ui.SOFT)
+        col.addView(Ui.button(this, "שמירה") {
+            val raw = phoneField.text.toString()
+            if (raw.isNotBlank() && normalizeIsraeliMobile(raw) == null) { status.text = "המספר לא נראה כמו נייד ישראלי. כותבים למשל 050-1234567, או משאירים ריק." }
+            else { FamilyContact.save(this, nameField.text.toString(), raw); status.text = if (raw.isBlank()) "נשמר, בלי מספר. בכל פעם תבחרו למי לשלוח." else "נשמר. המספר נשמר רק בטלפון הזה." }
+        }, Ui.lp(this, 10))
+        col.addView(status, Ui.lp(this, 6))
+        col.addView(Ui.card(this).apply {
+            addView(Ui.text(context, "מה נשלח, ומה לא", 18f, true))
+            addView(Ui.text(context, "ההודעה המוכנה כוללת את התוצאה בלבד. לא נשלח טקסט ההודעה ולא פרטי השולח.", 16f, false, Ui.SOFT), Ui.lp(context, 6))
+        }, Ui.lp(this, 16))
+        col.addView(Ui.text(this, "מתקדם: עדכון אוטומטי לשרת (לבדיקות בלבד)", 16f, true, Ui.SOFT), Ui.lp(this, 24))
+        col.addView(Ui.text(this, "כבוי, עד שמגדירים כתובת שרת. זה לא נדרש לשליחת הודעה מוכנה.", 15f, false, Ui.SOFT), Ui.lp(this, 4))
         val server = EditText(this).apply {
             hint = "כתובת שרת המשפחה"; textSize = 18f; setTextColor(Ui.INK)
             setText(getSharedPreferences("shomer", MODE_PRIVATE).getString("server_url", ""))
             background = Ui.shape(context, Ui.SHEET, 14, Ui.LINE_STRONG, 2); val p = Ui.dp(context, 14); setPadding(p, p, p, p)
         }
-        col.addView(server, Ui.lp(this, 14))
-        col.addView(Ui.button(this, "שמירה") { getSharedPreferences("shomer", MODE_PRIVATE).edit().putString("server_url", server.text.toString().trim()).apply() }, Ui.lp(this, 10))
-        col.addView(Ui.card(this).apply {
-            addView(Ui.text(context, "מה נשלח, ומה לא", 18f, true))
-            addView(Ui.text(context, "נשלח: סוג התוצאה, שם הגוף שהוזכר, שם האתר החשוד, והאם זו הונאה כמעט בטוחה.", 16f, false, Ui.SOFT), Ui.lp(context, 6))
-            addView(Ui.text(context, "לא נשלח: טקסט ההודעה ופרטי השולח.", 16f, false, Ui.SOFT), Ui.lp(context, 4))
-        }, Ui.lp(this, 16))
+        col.addView(server, Ui.lp(this, 10))
+        col.addView(Ui.button(this, "שמירת כתובת השרת", "ghost") { getSharedPreferences("shomer", MODE_PRIVATE).edit().putString("server_url", server.text.toString().trim()).apply() }, Ui.lp(this, 10))
     }
 
     // ---------- settings ----------

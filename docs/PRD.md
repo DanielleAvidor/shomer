@@ -118,7 +118,7 @@ Platform vendors are expanding built-in detection and will likely make basic det
 | US-2 | P0 | As an older adult, I can open the official site or app in one tap. | When the organization is in the directory, the alert has a button to its official URL. |
 | US-3 | P0 | As an older adult, a lookalike link is stopped. | Official domain used as a prefix/subdomain of another domain, `@` tricks, punycode, IP links and brand-token lookalikes all return "Don't click". |
 | US-4 | P0 | As the system, I never reassure on weak evidence. | A link may only return "matches official" if: its directory entry is `verified` with a source; the message itself names that same organization (a link never vouches for itself); a shared domain such as gov.il matches only on a listed path; and the message does not also ask the reader to phone a number. |
-| US-5 | P2 (was P0) | As a guardian, I'm told when a high-confidence risky message arrives, **only if the protected person agreed**. | A "Don't click" verdict creates an alert only after on-screen consent. Demoted from P0 because the first two older women I asked declined alerts about themselves; a later survey was split (3 of 6 wanted alerts every time), so it stays optional. Built, but not part of the core promise. |
+| US-5 | P2 (was P0) | As a guardian, I'm told when a high-confidence risky message arrives, **only if the protected person agreed**. | A "Don't click" verdict creates an alert only after on-screen consent. Demoted from P0 because the first two older women I asked declined alerts about themselves; a later survey was split (3 of 6 wanted alerts every time), so it stays optional. Not part of the core promise. **What exists (2026-12-02):** a ready-made message the protected person sends herself to one chosen relative (an SMS or WhatsApp draft with the result only), after on-screen consent. **What does not exist:** any automatic link between two phones, pairing by code, accounts, or push alerts to the relative. The "family" tab in the web demo shows invented example data and is labelled as such. |
 | US-6 | P0 | As an older adult, my messages stay private. | Message text is never stored or sent by default; only verdict, organization id and link host leave the phone, and only if an HTTPS server address was configured with consent. The optional AI second opinion (section 13) is off by default and, if switched on, sends the message text to an outside service; it is not built. |
 | US-7 | P1 | As an older adult, I can share any message (WhatsApp, email) to the app to check it. | Android share target accepts plain text and shows the same verdict. |
 | US-8 | P1 | As a guardian, I can see what happened over time. | Family screen shows counts and recent events without message text. |
@@ -147,7 +147,7 @@ Platform vendors are expanding built-in detection and will likely make basic det
 - **Trusted Directory:** a curated list of the most-impersonated Israeli organizations (9 in the prototype, target ~15), with their official domains and the correct way to check or pay. The list is prioritized from public warnings.
 - Domain checks: exact match against the directory, lookalike detection (typos, wrong suffix, extra words), and basic reputation signals.
 - Alert in large-text, plain Hebrew, with a button that opens the official site or app directly.
-- Notification to the family guardian.
+- A ready-made message to one chosen relative, sent by the protected person herself (not an automatic notification; see US-5).
 - Language rule: the app **never says "safe"**. It uses three states: "Don't click (mismatch/lookalike)", "Link matches the official site, but it's still safest to open the app yourself", and "I can't verify this, don't click, ask [guardian]".
 - Privacy by design (target for the Android app; the web demo sends text to a local server that does not store it); only the minimum (link, claimed organization) is sent to a server; full messages aren't stored by default; consent screens in Hebrew.
 
@@ -220,6 +220,7 @@ Targets are proposals to agree on, set before measuring so the result can't be r
 
 - Phone-call and "reply to this number" scam handling.
 - WhatsApp via forward-to-bot.
+- **Real pairing between two phones** (a 6-digit code or a WhatsApp link, a screen on both sides saying who is connected with a disconnect button, push alerts with the result only). Needs a small backend, accounts and push; not built, and Phishy already offers it. Build it only if the one-week test shows people want alerts about themselves.
 - A web dashboard for the family guardian.
 - Community reporting of new campaigns into the directory.
 - Integration with official reporting channels (e.g., the 119 hotline).
@@ -244,7 +245,7 @@ Market and competitor research (2026-11-25), with sources and how solid each fig
 |---|---|
 | Verification engine (Python) | Built, 165 tests passing (`python -m pytest`), run in CI on every push. Checks link destination and message content (urgency, threats, requests for card details or codes, prizes, payment, family impersonation). Hardened after the third review: open redirects and `..` paths on official domains, odd characters in hosts, IPv6, Cyrillic lookalikes in bare domains, letters spread with spaces, fullwidth letters, slow patterns, very long text |
 | Trusted Directory | 11 of 16 entries verified: Israel Post, Carmel Tunnels, the police fines service (one gov.il path), Bank Leumi, Bank Hapoalim, Discount, Mizrahi-Tefahot, National Insurance, Israel Electric Corporation, Clalit, Maccabi. Unverified (kept so lookalikes can be caught): Kvish 6, Bit, PayPal, Tax Authority, Home Front Command |
-| Web demo (Hebrew, RTL) | Built and exercised in a browser at phone and desktop widths. A static copy for GitHub Pages is built from the real engine (`tools/build_demo.py`); it can check only the example messages |
+| Web demo (Hebrew, RTL) | Built and exercised in a browser at phone and desktop widths. Setup shows what the phone will ask permission for (notifications, SMS, optional notification access) and saves one family contact in the browser only; after a result it offers a ready-made WhatsApp or SMS message to that contact. The family tab is example data. A static copy for GitHub Pages is built from the real engine (`tools/build_demo.py`); it can check only the example messages |
 | Android app (Kotlin) | Builds and passes unit tests in CI; the Kotlin engine matches the Python engine on 490 messages (`tools/kotlin-parity`); on an Android 13 emulator in CI one scam SMS raises one alert and an ordinary one none (`docs/proof/`). Running it on the emulator found two crashes that unit tests could not see (Android's regex differs from the JVM's). **Not run on a physical phone** |
 | Real-message evaluation, interviews, user comprehension test | Not started beyond five short oral conversations (two from my immediate family and three others) and the builder's self-report; see section 8 |
 

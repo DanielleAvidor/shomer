@@ -202,14 +202,17 @@
   .note.bad{background:var(--red-bg);color:var(--red);font-weight:700}
   .form{display:grid;gap:22px}
   .form label.f{display:grid;gap:8px;font-weight:700}
-  .form input[type=text],.form select{font:400 20px var(--sans);min-height:56px;padding:0 16px;border:1.5px solid var(--line-strong);border-radius:14px;background:var(--sheet);color:var(--ink)}
-  .form input[type=text]:focus,.form select:focus{border-color:var(--pine);outline:0;box-shadow:0 0 0 4px rgba(29,75,65,.16)}
+  .form input[type=text],.form input[type=tel],.form select{font:400 20px var(--sans);min-height:56px;padding:0 16px;border:1.5px solid var(--line-strong);border-radius:14px;background:var(--sheet);color:var(--ink)}
+  .form input[type=text]:focus,.form input[type=tel]:focus,.form select:focus{border-color:var(--pine);outline:0;box-shadow:0 0 0 4px rgba(29,75,65,.16)}
   .consent{border:1px solid var(--line);border-radius:18px;padding:8px 22px 12px;background:var(--sheet);box-shadow:var(--shadow)}
   .consent p{margin:12px 0 0;font:800 22px var(--serif)}
   .consent ul{margin:10px 0 0;padding-inline-start:22px}
   .consent li{padding:3px 0}
   .check-row{display:flex;gap:14px;align-items:flex-start;font-weight:600;cursor:pointer}
   .check-row input{width:28px;height:28px;margin-top:3px;flex:none;accent-color:var(--pine)}
+  .step-h{font:800 24px var(--serif);margin:26px 0 4px}
+  .hint{color:var(--soft);font-size:16px;margin:6px 0 0}
+  .perms{margin:8px 0 0;padding:0;list-style:none}.perms li{padding:10px 0;border-bottom:1px solid var(--line)}.perms li b{display:block;font-size:19px}
   .invite{white-space:pre-wrap;background:var(--sheet);border:1.5px dashed var(--line-strong);border-radius:16px;padding:18px;margin-top:14px}
 
   @media (prefers-reduced-motion:no-preference){
@@ -226,7 +229,7 @@
   <nav role="tablist" aria-label="מסכים" id="tabs">
     <button role="tab" id="tab-inbox" aria-selected="true">הודעות נכנסות</button>
     <button role="tab" id="tab-check" aria-selected="false">בדיקה ידנית</button>
-    <button role="tab" id="tab-fam" aria-selected="false">משפחה</button>
+    <button role="tab" id="tab-fam" aria-selected="false">משפחה (דוגמה)</button>
     <button role="tab" id="tab-setup" aria-selected="false">הגדרה</button>
   </nav>
 </div></div>
@@ -332,6 +335,13 @@ $("#toast").onclick = () => { $("#toast").hidden = true; };
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 6000); }
 window.addEventListener("unhandledrejection", e => { e.preventDefault(); toast("משהו השתבש בחיבור. נסו שוב עוד רגע."); });
 const hm = ts => new Date(ts*1000).toLocaleTimeString("he-IL", {hour:"2-digit", minute:"2-digit"});
+/* Family contact: kept only in this browser, never sent to a server. Israeli mobile numbers only. */
+const CK = "shomer-contact";
+function loadContact(){ try { return JSON.parse(localStorage.getItem(CK)) || {}; } catch (e) { return {}; } }
+function saveContact(c){ try { localStorage.setItem(CK, JSON.stringify(c)); } catch (e) {} }
+function intlPhone(raw){ const d = String(raw || "").replace(/\D/g, ""); if (/^05\d{8}$/.test(d)) return "972" + d.slice(1); if (/^9725\d{8}$/.test(d)) return d; return ""; }
+function waLink(num, text){ return "https://wa.me/" + num + "?text=" + encodeURIComponent(text); }
+function smsLink(num, text){ return "sms:+" + num + "?body=" + encodeURIComponent(text); }
 let last = null, settings = {name:"", relation:"", consented:false};
 
 function seal(v, headline, kind){
@@ -433,6 +443,7 @@ async function run(){
   finally { btn.disabled = false; btn.textContent = label; }
 }
 function render(r, out = $("#out"), onAgain = reset, opts = {}){
+  const contact = loadContact(), cNum = intlPhone(contact.phone);
   const v = r.verdict;
   if (!r.applicable){
     out.innerHTML = `<div class="card neutral"><div class="head">${seal("cant_verify", r.headline_he)}</div><p class="adv">${esc(r.advice_he)}</p>
@@ -455,13 +466,14 @@ function render(r, out = $("#out"), onAgain = reset, opts = {}){
     <div class="head">${seal(v, r.headline_he, r.kind)}</div>
     <p class="adv">${esc(r.advice_he)}</p>
     <div class="actions top">${official}
-      <button class="btn ${r.official_url ? "wa" : "primary"}" id="share">שליחה לבן משפחה בוואטסאפ</button></div>
+      <button class="btn ${r.official_url ? "wa" : "primary"}" id="share">${cNum ? "שליחת הודעה מוכנה ל" + esc(contact.name || "בן המשפחה") + " בוואטסאפ" : "שליחה לבן משפחה בוואטסאפ"}</button>${cNum ? `<button class="btn" id="share-sms">אותה הודעה ב־SMS</button>` : ""}</div>
     ${dest}${steps}${clicked}${cmp}${ctxq}${why}
     <div class="actions">
       <button class="btn" id="save">שמירת התוצאה כתמונה</button>
       <button class="btn quiet" id="again">בודקים הודעה אחרת</button></div>
     <p class="foot">נבדק בשעה <bdi>${hm(Date.now()/1000)}</bdi>.${note}</p></div>`;
-  out.querySelector("#share").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(r.share_text_he), "_blank", "noopener");
+  out.querySelector("#share").onclick = () => window.open(waLink(cNum, r.share_text_he), "_blank", "noopener");
+  const smsBtn = out.querySelector("#share-sms"); if (smsBtn) smsBtn.onclick = () => { location.href = smsLink(cNum, r.share_text_he); };
   out.querySelector("#save").onclick = () => saveImage(r);
   out.querySelector("#again").onclick = onAgain;
   out.querySelectorAll("[data-ctx]").forEach(b => b.onclick = () => {
@@ -543,7 +555,7 @@ async function loadFamily(){
   const calm = !g.alerts.length ? `<div class="calm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><span>אין כרגע התראות פתוחות. כשמשהו חשוד יגיע, זה יופיע כאן מיד.</span></div>` : "";
   const total = g.counts.dont_click + g.counts.cant_verify + g.counts.matches_official;
   const feed = g.recent.length ? dedupe(g.recent).slice(0,8).map(e => `<li><span class="dot ${e.verdict}"></span><div class="${e.handled ? "done" : ""}">${LABEL[e.verdict]}${e.org ? " · " + esc(e.org) : ""}${e.handled ? " · טופל" : ""}<div class="h">${esc(e.host || "")}</div></div>${e.n > 1 ? `<span class="n">×${e.n}</span>` : ""}<time>${hm(e.ts)}</time></li>`).join("") : `<li style="color:var(--soft)">עוד לא נבדקו הודעות.</li>`;
-  el.innerHTML = `<h2>${esc(who)} – מה קורה</h2><p class="lead">בן המשפחה שהוגדר רואה כאן רק את מה שבחרתם לשתף, ואף פעם לא את תוכן ההודעות.</p>
+  el.innerHTML = `<h2>${esc(who)} – מה קורה</h2><p class="note">תצוגה לדוגמה, עם נתונים מומצאים. חיבור אוטומטי בין שני טלפונים עוד לא קיים. מה שכן קיים: הודעה מוכנה שמי שמוגן/ת שולח/ת בעצמו/ה לבן משפחה, אחרי כל תוצאה (ובהגדרה אפשר לשמור למי).</p>
     ${settings.consented ? "" : `<p class="note">עוד לא הוגדרה הסכמה. עברו ללשונית "הגדרה" כדי להפעיל את השיתוף עם המשפחה.</p>`}
     ${settings.consented ? alerts + calm : ""}
     ${settings.consented ? `<div class="stats"><span><b>${total}</b>הודעות נבדקו</span><span><b>${g.counts.dont_click}</b>סומנו כמסוכנות</span></div>
@@ -554,15 +566,29 @@ async function loadFamily(){
 /* ---------- setup ---------- */
 function renderSetup(){
   const el = $("#p-setup");
-  el.innerHTML = `<h2>הגדרה חד־פעמית</h2><p class="lead">בן או בת משפחה מגדירים את שומר פעם אחת, יחד עם מי שמוגן. אחר כך הכול קורה לבד.</p>
+  const c = loadContact();
+  const perms = [
+    ["התראות", "כדי להזהיר אותך כשמגיעה הודעה מסוכנת. בלי זה שומר לא יכול לפתוח התראה."],
+    ["הודעות SMS", "כדי לבדוק הודעה ברגע שהיא מגיעה. התוכן לא נשמר ולא נשלח לאף אחד."],
+    ["גישה להתראות (לוואטסאפ)", "לא חובה. מאשרים בהגדרות הטלפון, ואפשר לוותר."]];
+  el.innerHTML = `<h2>הגדרה חד־פעמית</h2><p class="lead">ממלאים פעם אחת. מי שמוגן/ת או בן משפחה לידה. אחר כך הכול קורה לבד.</p>
     <p class="note">זו גרסת ניסיון. ההודעה נבדקת במחשב הזה ולא נשמרת. בגרסה לטלפון, שעוד לא הושלמה, הבדיקה תיעשה בטלפון עצמו.</p>
     <div class="form">
-      <label class="f">איך קוראים למי שמוגן?<input type="text" id="s-name" value="${esc(settings.name)}" placeholder="למשל: סבתא רחל"></label>
-      <label class="f">מה הקשר?<select id="s-rel">${["סבתא","סבא","אמא","אבא","אחר"].map(o => `<option ${o === settings.relation ? "selected" : ""}>${o}</option>`).join("")}</select></label>
+      <h3 class="step-h">1. מי מוגן/ת, ולמי שולחים</h3>
+      <label class="f">איך קוראים למי שמוגן/ת?<input type="text" id="s-name" value="${esc(settings.name)}" placeholder="למשל: סבתא רחל"></label>
+      <label class="f">מי היא/הוא עבור בן המשפחה?<select id="s-rel">${["סבתא","סבא","אמא","אבא","אחר"].map(o => `<option ${o === settings.relation ? "selected" : ""}>${o}</option>`).join("")}</select></label>
+      <label class="f">איך קוראים לבן/בת המשפחה שיקבלו הודעות?<input type="text" id="s-cname" value="${esc(c.name || "")}" placeholder="למשל: דנה"></label>
+      <label class="f">מספר הטלפון שלו/ה (נייד)<input type="tel" id="s-cphone" inputmode="tel" dir="ltr" value="${esc(c.phone || "")}" placeholder="050-1234567"></label>
+      <p class="hint">המספר נשמר רק בדפדפן הזה ולא נשלח לשום מקום. אפשר להשאיר ריק, ואז בוחרים למי לשלוח בכל פעם.</p>
+      <h3 class="step-h">2. מה הטלפון יבקש לאשר</h3>
+      <ul class="perms">${perms.map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join("")}</ul>
+      <p class="hint">באתר הניסיון הזה לא מבקשים כלום מהטלפון. זה מה שהאפליקציה תבקש. אם לא מאשרים, שומר עדיין עובד, אבל רק כשמדביקים או משתפים אליו הודעה.</p>
+      <h3 class="step-h">3. הסכמה</h3>
       <div class="consent"><p>מה שומר עושה, ומה הוא לא עושה</p><ul>
         <li>בודק הודעות שמגיעות לטלפון, רק כדי לראות אם יש בהן קישור או בקשה חשודה.</li>
         <li>תוכן ההודעות לא נשמר ולא נשלח לאף אחד.</li>
-        <li>לבן המשפחה מוצגים רק: מה התוצאה, שם הארגון וכתובת האתר. כשמשתפים בוואטסאפ נשלחים אותם פרטים.</li>
+        <li>אין חיבור אוטומטי בין שני טלפונים. בן המשפחה מקבל הודעה רק כשמי שמוגן/ת לוחץ/ת על שליחה.</li>
+        <li>ההודעה המוכנה כוללת רק את התוצאה, שם הארגון וכתובת האתר, ולא את תוכן ההודעה.</li>
         <li>עד שמסמנים הסכמה, שום דבר לא נרשם.</li>
         <li>אפשר להפסיק בכל רגע בהגדרות הטלפון.</li></ul></div>
       <label class="check-row"><input type="checkbox" id="s-ok" ${settings.consented ? "checked" : ""}><span>אני מי שמוגן/ת, קראתי והסכמתי (מי שמוגן/ת מסמן/ת בעצמו/ה)</span></label>
@@ -570,11 +596,15 @@ function renderSetup(){
     </div><div id="s-done"></div>`;
   $("#s-save").onclick = async () => {
     if (!$("#s-ok").checked){ $("#s-done").innerHTML = `<p class="note bad">כדי להמשיך צריך הסכמה של מי שמוגן.</p>`; return; }
+    const phoneRaw = $("#s-cphone").value.trim(), num = intlPhone(phoneRaw);
+    if (phoneRaw && !num){ $("#s-done").innerHTML = `<p class="note bad">מספר הנייד לא נראה תקין. כותבים למשל 050-1234567, או משאירים ריק.</p>`; return; }
     settings = await post("/api/settings", {name: $("#s-name").value.trim(), relation: $("#s-rel").value, consented: true});
-    const invite = `הגדרתי עבורך את שומר. הוא בודק הודעות לפני שלוחצים עליהן, ומעדכן אותי רק כשמשהו חשוד. אני רואה רק את התוצאה, לא את תוכן ההודעות.`;
-    $("#s-done").innerHTML = `<p class="note">נשמר. עכשיו אפשר לשלוח הודעת הסבר.</p><div class="invite">${esc(invite)}</div>
+    const cname = $("#s-cname").value.trim().slice(0, 40);
+    saveContact({name: cname, phone: phoneRaw});
+    const invite = `הפעלתי את שומר. הוא בודק הודעות לפני שלוחצים עליהן. כשאשלח לך תוצאה, זה כדי להסתכל על זה יחד. אתה/את לא רואה את תוכן ההודעות שלי.`;
+    $("#s-done").innerHTML = `<p class="note">נשמר. ${num ? "מעכשיו, אחרי כל תוצאה יופיע כפתור לשליחת הודעה מוכנה ל" + esc(cname || "בן המשפחה") + "." : "אחרי כל תוצאה אפשר לשלוח הודעה מוכנה, ובוחרים למי."} אפשר גם לשלוח עכשיו הודעת הסבר.</p><div class="invite">${esc(invite)}</div>
       <div class="row"><button class="btn wa" id="s-wa">שליחה בוואטסאפ</button></div>`;
-    $("#s-wa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(invite), "_blank", "noopener");
+    $("#s-wa").onclick = () => window.open(waLink(num, invite), "_blank", "noopener");
   };
 }
 

@@ -31,9 +31,13 @@ class ExplainActivity : AppCompatActivity() {
         col.addView(Ui.card(this, bg, fg, 3).apply { addView(Ui.text(context, headline, 30f, true, fg)) }, Ui.lp(this))
         col.addView(Ui.text(this, advice, 19f, true), Ui.lp(this, 16))
         if (url.isNotBlank()) col.addView(Ui.button(this, "לפתוח את האתר הרשמי") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }, Ui.lp(this, 16))
-        col.addView(Ui.button(this, "לשלוח לבן משפחה", "ghost") {
+        val contactName = FamilyContact.name(this)
+        val sendLabel = if (FamilyContact.hasNumber(this)) "שליחת הודעה מוכנה ל" + contactName.ifBlank { "בן המשפחה" } else "לשלוח לבן משפחה"
+        col.addView(Ui.button(this, sendLabel, "ghost") {
             val share = "בדקתי הודעה עם שומר. התוצאה: $headline. אפשר להסתכל על זה יחד?"
-            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, share) }, null))
+            val chooser = Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, share) }, null)
+            val sms = FamilyContact.smsIntent(this, share)
+            try { startActivity(sms ?: chooser) } catch (e: Exception) { startActivity(chooser) }
         }, Ui.lp(this, 10))
         if (reasons.isNotEmpty()) {
             val why = Ui.card(this).apply {
