@@ -55,7 +55,7 @@ Not built yet. The idea: one agent writes new scam messages, another proposes ch
 ## Next steps
 
 1. Install on a physical phone, or prove another route.
-2. Compare 20 real messages against Phishy ([template](docs/research/phishy-comparison.md)).
+2. Compare the same 20 messages (synthetic, plus 5 real ones) against Phishy, after asking its developer for permission ([template](docs/research/phishy-comparison.md)).
 3. Run the one-week test with five older adults, three outside the family (PRD section 8).
 4. Add a source link to every directory entry.
 
