@@ -37,9 +37,10 @@ with sync_playwright() as p:
         pg.fill("#msg", text)
         pg.click("#go")
         try:
-            pg.wait_for_function("document.querySelector('#out') && document.querySelector('#out').innerText.length > 40 && !document.querySelector('#go').disabled", timeout=150000)
-        except Exception as e:
-            failed.append((text, "timeout", str(e)[:100])); continue
+            pg.wait_for_function("t => document.querySelector('#out').innerText.includes(t)", arg=want, timeout=150000)
+        except Exception:
+            pass
+        pg.wait_for_function("!document.querySelector('#go').disabled", timeout=30000)
         got = pg.inner_text("#out")
         ok = want in got
         print(("OK  " if ok else "FAIL"), want, "<-", text[:50])
