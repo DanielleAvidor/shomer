@@ -43,14 +43,23 @@ class ExplainActivity : AppCompatActivity() {
         }, Ui.lp(this, 10))
         if (contextQuestion.isNotBlank()) {
             val answer = Ui.text(this, "", 16f, false, Ui.SOFT)
+            val step2 = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
+            val chkAnswer = Ui.text(this, "", 16f, false, Ui.SOFT)
+            step2.addView(Ui.text(this, "עכשיו בדקו בעצמכם, בלי לעבור דרך ההודעה: פתחו את האפליקציה או האתר הרשמי של הגוף ששלח. יש שם משהו פתוח שקשור להודעה?", 17f, true), Ui.lp(this, 14))
+            val chkRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            chkRow.addView(Ui.button(this, "כן, יש", "ghost") { chkAnswer.text = "עדיין אל תלחצו על הקישור בהודעה. את העניין אפשר לסגור ישירות באתר או באפליקציה הרשמיים. זה לא אישור להודעה עצמה." }, LinearLayout.LayoutParams(0, -2, 1f))
+            chkRow.addView(Ui.button(this, "לא, אין", "ghost") { chkAnswer.text = "זה סימן חזק שההודעה לא אמיתית או לא נוגעת אליכם. אל תלחצו ואל תענו, ואפשר לדווח למוקד הסייבר הלאומי בטלפון 119." }, LinearLayout.LayoutParams(0, -2, 1f))
+            step2.addView(chkRow, Ui.lp(this, 10))
+            step2.addView(chkAnswer, Ui.lp(this, 8))
             val ctx = Ui.card(this).apply {
                 addView(Ui.text(context, "שאלה שעוזרת להחליט", 18f, true))
                 addView(Ui.text(context, contextQuestion, 17f, true), Ui.lp(context, 6))
                 val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-                row.addView(Ui.button(context, "כן", "ghost") { answer.text = "גם אם ציפיתם לזה, היכנסו דרך האתר או האפליקציה הרשמיים ולא דרך ההודעה." }, LinearLayout.LayoutParams(0, -2, 1f))
-                row.addView(Ui.button(context, "לא", "ghost") { answer.text = "אם לא ציפיתם לזה, זו עוד סיבה לא ללחוץ. היכנסו רק דרך האתר או האפליקציה הרשמיים." }, LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(Ui.button(context, "כן", "ghost") { answer.text = "גם אם ציפיתם לזה, היכנסו דרך האתר או האפליקציה הרשמיים ולא דרך ההודעה."; step2.visibility = View.VISIBLE }, LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(Ui.button(context, "לא", "ghost") { answer.text = "אם לא ציפיתם לזה, זו עוד סיבה לא ללחוץ. היכנסו רק דרך האתר או האפליקציה הרשמיים."; step2.visibility = View.VISIBLE }, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(row, Ui.lp(context, 10))
                 addView(answer, Ui.lp(context, 8))
+                addView(step2)
             }
             col.addView(ctx, Ui.lp(this, 16))
         }

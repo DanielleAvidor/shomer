@@ -125,7 +125,7 @@
   .skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-weight:700}
   .skip:focus{top:8px}
   .actions.top{padding-top:6px}
-  [data-ctx][aria-pressed="true"]{background:var(--pine);color:#fff;border-color:var(--pine)}
+  [data-ctx][aria-pressed="true"],[data-chk][aria-pressed="true"]{background:var(--pine);color:#fff;border-color:var(--pine)}
   .how-ill{display:none}
   @media(min-width:900px){.how-ill{display:block}.how-ill svg{width:min(100%,300px);height:auto;margin:0 auto 6px;display:block}}
   .how .never{margin:18px 0 0;padding-top:14px;border-top:1px dashed var(--line-strong);color:var(--soft);font-size:18px}
@@ -152,7 +152,7 @@
   .sec h3{font:700 16px var(--sans);color:var(--soft);margin:0 0 8px}
   .host{direction:ltr;text-align:left;unicode-bidi:isolate;font:700 clamp(21px,5.6vw,30px)/1.3 var(--mono);overflow-wrap:anywhere;word-break:normal}
   .cmp dl{margin:0;display:grid;grid-template-columns:1fr;gap:2px}.cmp dd+dt{margin-top:10px}.cmp dt{color:var(--soft);font-size:16px}.cmp dd{margin:0;font:600 18px var(--mono, ui-monospace,monospace);direction:ltr;text-align:right;overflow-wrap:break-word;word-break:normal}
-  .ctx .q{font-weight:700;font-size:20px;margin:0 0 10px}.ctx .row{margin-top:0}.ctx .btn{flex:1}.ctx .ans{margin:12px 0 0;font-size:18px}
+  .ctx .q{font-weight:700;font-size:20px;margin:0 0 10px}.ctx .row{margin-top:0}.ctx .btn{flex:1}.ctx #ctx-step2{margin-top:18px;padding-top:6px;border-top:1px solid var(--line)}.ctx .ans{margin:12px 0 0;font-size:18px}
   .host.long{font-size:clamp(18px,4.8vw,24px)}
   .host .dim{color:var(--dim);font-weight:400}
   .host b{color:var(--c)}
@@ -518,7 +518,8 @@ function render(r, out = $("#out"), onAgain = reset, opts = {}){
   const link = r.links.find(l => l.verdict === "dont_click") || r.links[0];
   const moreLinks = r.links.length > 1 ? `<p class="hint">${r.links.length === 2 ? "ובעוד קישור אחד בהודעה" : "ובעוד " + (r.links.length - 1) + " קישורים בהודעה"}</p>` : "";
   const dest = link && link.host ? `<div class="sec"><h3>הקישור בהודעה פותח את האתר</h3><div class="host${link.host.length > 22 ? " long" : ""}">${hostHtml(link.host)}</div>${moreLinks}</div>` : "";
-  const ctxq = r.context_question_he ? `<div class="sec ctx"><h3>שאלה שעוזרת להחליט</h3><p class="q">${esc(r.context_question_he)}</p><div class="row"><button class="btn" data-ctx="yes">כן</button><button class="btn" data-ctx="no">לא</button></div><p class="ans" id="ctx-ans" role="status"></p></div>` : "";
+  const ctxq = r.context_question_he ? `<div class="sec ctx"><h3>שאלה שעוזרת להחליט</h3><p class="q">${esc(r.context_question_he)}</p><div class="row"><button class="btn" data-ctx="yes">כן</button><button class="btn" data-ctx="no">לא</button></div><p class="ans" id="ctx-ans" role="status"></p>
+    <div id="ctx-step2" hidden><p class="q">עכשיו בדקו בעצמכם, בלי לעבור דרך ההודעה: פתחו את האפליקציה או האתר הרשמי של הגוף ששלח. יש שם משהו פתוח שקשור להודעה?</p><div class="row"><button class="btn" data-chk="yes">כן, יש</button><button class="btn" data-chk="no">לא, אין</button></div><p class="ans" id="chk-ans" role="status"></p></div></div>` : "";
   const cmp = link && link.official_domain && link.real_domain && link.real_domain !== link.official_domain ? `<div class="sec cmp"><h3>השוואה לאתר הרשמי</h3><dl><dt>האתר שבקישור</dt><dd><bdi>${esc(link.real_domain)}</bdi></dd><dt>האתר הרשמי של ${esc(link.org_name)}</dt><dd><bdi>${esc(link.official_domain)}</bdi></dd></dl></div>` : "";
   const whyOpen = matchMedia("(min-width: 900px)").matches ? " open" : "";
   const why = r.reasons_he.length ? `<div class="sec"><details class="clicked"${whyOpen}><summary>למה שומר חושב ככה?</summary><ul class="why">${r.reasons_he.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details></div>` : "";
@@ -546,6 +547,13 @@ function render(r, out = $("#out"), onAgain = reset, opts = {}){
       ? "אם לא ציפיתם לזה, זו עוד סיבה לא ללחוץ. היכנסו רק דרך האתר או האפליקציה הרשמיים."
       : "גם אם ציפיתם לזה, היכנסו דרך האתר או האפליקציה הרשמיים ולא דרך ההודעה.";
     out.querySelectorAll("[data-ctx]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    const st = out.querySelector("#ctx-step2"); if (st) st.hidden = false;
+  });
+  out.querySelectorAll("[data-chk]").forEach(b => b.onclick = () => {
+    out.querySelector("#chk-ans").textContent = b.dataset.chk === "yes"
+      ? "עדיין אל תלחצו על הקישור בהודעה. את העניין אפשר לסגור ישירות באתר או באפליקציה הרשמיים. זה לא אישור להודעה עצמה."
+      : "זה סימן חזק שההודעה לא אמיתית או לא נוגעת אליכם. אל תלחצו ואל תענו, ואפשר לדווח למוקד הסייבר הלאומי בטלפון 119.";
+    out.querySelectorAll("[data-chk]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
   });
   if (opts.focus !== false){ const hd = out.querySelector("h2"); if (hd){ hd.tabIndex = -1; hd.focus({preventScroll:true}); } }
   if (opts.scroll !== false) reveal(out);
