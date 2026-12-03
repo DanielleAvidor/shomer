@@ -1,4 +1,4 @@
-12-03 13:16:26.187  3512  3512 I ShomerE2E: sms received, length=72
-12-03 13:16:26.611  3512  3512 I ShomerE2E: verdict=DONT_CLICK alert=true
-12-03 13:16:40.422  3512  3512 I ShomerE2E: sms received, length=28
-12-03 13:16:40.438  3512  3512 I ShomerE2E: verdict=CANT_VERIFY alert=false
+12-03 13:26:35.128  3571  3571 I ShomerE2E: sms received, length=72
+12-03 13:26:35.740  3571  3571 I ShomerE2E: verdict=DONT_CLICK alert=true
+12-03 13:26:51.269  3571  3571 I ShomerE2E: sms received, length=28
+12-03 13:26:51.272  3571  3571 I ShomerE2E: verdict=CANT_VERIFY alert=false
