@@ -144,7 +144,7 @@ Platform vendors are expanding built-in detection and will likely make basic det
 - Android app, installed directly for family use (not published on the Play Store in v1). **Why Android first:** it allows the deeper integration the core experience needs (reading SMS and notifications with consent). iPhone users are part of the target segment and are planned for after v1 through lighter paths (share-to-app, SMS filtering).
 - Reads incoming SMS (with explicit consent) and email via the Gmail API in test mode **[to verify feasibility]**.
 - Extracts links and the claimed organization from each message.
-- **Trusted Directory:** a curated list of the most-impersonated Israeli organizations (9 in the prototype, target ~15), with their official domains and the correct way to check or pay. The list is prioritized from public warnings.
+- **Trusted Directory:** a curated list of the most-impersonated Israeli organizations (16 entries in the prototype, 11 of them verified against a public source; see section 12), with their official domains and the correct way to check or pay. The list is prioritized from public warnings.
 - Domain checks: exact match against the directory, lookalike detection (typos, wrong suffix, extra words), and basic reputation signals.
 - Alert in large-text, plain Hebrew, with a button that opens the official site or app directly.
 - A ready-made message to one chosen relative, sent by the protected person herself (not an automatic notification; see US-5).
@@ -195,6 +195,11 @@ Targets are proposals to agree on, set before measuring so the result can't be r
 - Comprehension: **at least 4 of 5** older adults can explain in their own words what to do after a "Don't click" alert.
 
 **Current status (synthetic corpus, `python eval/run_eval.py`):** 55 messages written by the author, modeled on published examples (36 scams, 19 legitimate, 12 of those with a link or a named organization). Scams wrongly reported as "matches official": **0/36**. Scams hard-blocked with "Don't click": **25/36**; the other 11 are "can't verify". With the SMS alert policy, **34/36** scams raise an alert in SMS and **17/36** in a chat app (the chat policy is deliberately stricter). Legitimate messages told "Don't click": **0/12**; told "can't verify": **7/12** (friction); confirmed as matching the official site: **5/12**; **4/19** legitimate messages still raise an SMS alert. These numbers are a regression guard, **not** the quality measurement above: the corpus was written by the same person who wrote the rules, and 0 misses in 36 scams is still consistent with a true miss rate of roughly 8%. "0/36 matches official" counts "can't verify" as a pass, so it is not a catch rate.
+
+### Red-team round, 2026-12-03 (adversarial messages written by a reviewer, not by the rule author)
+- **Fixed after this round:** official-name domains under another ending (`bankleumi.com`), invalid characters in a host, double-encoded and `?next=` redirects on official domains, false alarms from words such as "בביטוח" and "מתנה", and text that only looks like a domain (`index.html`, `Mr.Smith`). 35 regression tests were added (`tests/test_redteam.py`), and the Kotlin engine was mirrored (518 messages, 0 differences).
+- **Still failing, stated openly:** in the reviewer's set of 8 scams, 1 official-link scam is still told "matches official" (a redirect-style parameter `?u=evil.top%2Fpay`), and legitimate messages that merely mention an organization (a news article about Israel Post, tickets for Maccabi Tel Aviv, taxes.com) are told "Don't click" because the engine cannot yet tell *sender* from *mention*. The set was written to be hard, so these rates are not accuracy estimates. They show failure types to fix next.
+- **Not yet measurable:** a true false-positive rate. 0 errors in 12 legitimate messages is still consistent with a real rate of about 23%; claiming 2% needs roughly 150 legitimate messages.
 
 ## 8. Validation plan
 
