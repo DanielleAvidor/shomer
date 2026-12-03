@@ -1,5 +1,6 @@
 """Smoke test for the built site: opens it in a real browser, pastes messages that are NOT among the built-in examples, and checks
-that the headline the page shows is the one the Python engine gives. Usage: python tools/site_smoke.py <site-dir>"""
+that the headline the page shows is the one the Python engine gives.
+Usage: python tools/site_smoke.py <site-dir>   or   python tools/site_smoke.py https://<live-address>/"""
 import http.server, socketserver, sys, threading, functools
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -16,12 +17,17 @@ MESSAGES = [
     "בנק הפועלים: פעילות חשודה. התקשרו עכשיו 03-5551234",
 ]
 
-site = Path(sys.argv[1]).resolve()
-handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
-handler.log_message = lambda *a, **k: None
-httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
-port = httpd.server_address[1]
-threading.Thread(target=httpd.serve_forever, daemon=True).start()
+arg = sys.argv[1]
+httpd = None
+if arg.startswith("http"):
+    url = arg if arg.endswith("/") else arg + "/"
+else:
+    site = Path(arg).resolve()
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
+    handler.log_message = lambda *a, **k: None
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    url = f"http://127.0.0.1:{httpd.server_address[1]}/"
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
 eng = Engine()
 failed = []
@@ -31,7 +37,7 @@ with sync_playwright() as p:
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-    pg.goto(f"http://127.0.0.1:{port}/")
+    pg.goto(url)
     pg.click("#tab-check")
     for text in MESSAGES:
         want = eng.check(text).headline_he
@@ -51,7 +57,7 @@ with sync_playwright() as p:
         if not ok: failed.append((text, want, got[:200]))
         pg.click("#again") if pg.locator("#again").count() else None
     b.close()
-httpd.shutdown()
+if httpd: httpd.shutdown()
 if errors: print("page errors:", errors[:3])
 if failed:
     print("FAILED:", failed); sys.exit(1)
