@@ -133,7 +133,7 @@
   .recent li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:17px}
   .recent li>div,.feed li>div{min-width:0;flex:1}
   .dot{flex:none;width:14px;height:14px;border-radius:50%}
-  .dot.dont_click{background:var(--red)} .dot.cant_verify{background:#8A5A00} .dot.matches_official{background:#8A5A00}
+  .dot.dont_click{background:var(--red)} .dot.cant_verify{background:#8A5A00} .dot.matches_official{background:#1D4B41}
   .recent time,.feed time{margin-inline-start:auto;font-size:16px;color:var(--soft);white-space:nowrap}
   .h{direction:ltr;unicode-bidi:isolate;text-align:right;font:400 15px var(--mono);color:var(--soft);overflow-wrap:anywhere}
   .recent .h{text-align:start}
@@ -163,7 +163,7 @@
   .card.cant_verify .stamp-wrap{border-style:dashed}
   #out{scroll-margin-top:16px}
   .card{background:var(--sheet);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
-  .neutral{--c:var(--pine);--cb:#E3EDE6} .dont_click{--c:var(--red);--cb:var(--red-bg)} .cant_verify{--c:var(--bronze);--cb:var(--bronze-bg)} .matches_official{--c:var(--bronze);--cb:var(--bronze-bg)}
+  .neutral{--c:var(--pine);--cb:#E3EDE6} .dont_click{--c:var(--red);--cb:var(--red-bg)} .cant_verify{--c:var(--bronze);--cb:var(--bronze-bg)} .matches_official{--c:#1D4B41;--cb:#E3EDE6}
   .head{background:var(--cb);padding:28px 22px 26px;border-bottom:1px solid color-mix(in srgb,var(--c) 25%,transparent)}
   .stamp-wrap{display:grid;justify-items:center;gap:10px;text-align:center;color:var(--c);padding:22px 18px 20px;margin:0 4px;border:4px solid var(--c);border-radius:18px;box-shadow:inset 0 0 0 6px var(--cb),inset 0 0 0 8px var(--c);transform:rotate(-2deg);mix-blend-mode:multiply}
   .stamp-wrap svg{width:54px;height:54px}
@@ -241,6 +241,13 @@
     .stamp-wrap.stamp{animation:stamp .42s cubic-bezier(.2,.9,.3,1.2)}
     @keyframes stamp{from{transform:rotate(-9deg) scale(1.3);opacity:0}60%{opacity:1}to{transform:rotate(-2deg) scale(1)}}
   }
+  .actions .btn.wa{background:var(--pine);border-color:var(--pine);color:#fff;font-size:20px;min-height:60px;grid-column:1/-1}
+  .actions .btn.official{grid-column:1/-1;background:transparent;border-color:var(--line-strong);font-weight:600}
+  .actions .btn.official{flex-direction:column;gap:2px}.official small{display:block;font:400 16px var(--sans);direction:ltr;color:var(--soft)}
+  .foot-links a{display:inline-block;padding:11px 4px}
+  .card.err .stamp-wrap{transform:none;border-style:dashed;box-shadow:none;mix-blend-mode:normal}
+  @media(max-width:520px){.hero p{display:none}.hero{margin-bottom:12px}textarea{min-height:150px}}
+  .inbox{align-items:center}
 </style>
 </head>
 <body>
@@ -296,7 +303,7 @@
     </div>
   </div>
   <div class="result-col"><div id="busy" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span><span>מכינים את הבדיקה בדפדפן שלכם. בפעם הראשונה זה לוקח כמה שניות, ושום דבר לא נשלח החוצה.</span></div><div id="out"></div></div>
-<footer class="foot-links"><span>פרויקט מוצר בקוד פתוח</span>
+<footer class="foot-links"><span>שומר לא שולח את ההודעה שלכם לשום מקום</span>
   <a href="https://github.com/DanielleAvidor/shomer" target="_blank" rel="noopener">הקוד והבדיקות האוטומטיות</a>
   <a href="https://github.com/DanielleAvidor/shomer/blob/main/docs/PRD.md" target="_blank" rel="noopener">מסמך הדרישות</a>
   <a href="https://github.com/DanielleAvidor/shomer/blob/main/docs/EVIDENCE.md" target="_blank" rel="noopener">ראיות והגבלות</a></footer>
@@ -490,13 +497,13 @@ function render(r, out = $("#out"), onAgain = reset, opts = {}){
   const why = r.reasons_he.length ? `<div class="sec"><details class="clicked"${whyOpen}><summary>למה שומר חושב ככה?</summary><ul class="why">${r.reasons_he.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details></div>` : "";
   const steps = r.steps_he.length ? `<div class="sec"><h3>מה עושים עכשיו</h3><ol class="steps">${r.steps_he.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>` : "";
   const clicked = r.if_clicked_he.length ? `<div class="sec"><details class="clicked"><summary>כבר לחצתי או מסרתי פרטים. מה עושים?</summary><ul>${r.if_clicked_he.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details></div>` : "";
-  const official = r.official_url ? `<a class="btn official" href="${esc(r.official_url)}" target="_blank" rel="noopener">היכנסו לאזור האישי באתר הרשמי</a>` : "";
+  const official = r.official_url ? `<a class="btn official" href="${esc(r.official_url)}" target="_blank" rel="noopener" aria-label="פתחו את האתר הרשמי (נפתח בחלון חדש)">פתחו את האתר הרשמי של ${esc((link && link.org_name) || "הארגון")}<small>${esc(r.official_url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, ""))}</small></a>` : "";
   const note = "";
   out.innerHTML = `<div class="card ${v}">
     <div class="head">${seal(v, r.headline_he, r.kind)}</div>
     <p class="adv">${esc(r.advice_he)}</p>
-    <div class="actions top">${official}
-      <button class="btn ${r.official_url ? "wa" : "primary"}" id="share">${cNum ? "שליחת הודעה מוכנה ל" + esc(contact.name || "בן המשפחה") + " בוואטסאפ" : "שליחה לבן משפחה בוואטסאפ"}</button>${cNum ? `<button class="btn" id="share-sms">אותה הודעה ב־SMS</button>` : ""}</div>
+    <div class="actions top">
+      <button class="btn ${r.official_url ? "wa" : "primary"}" id="share">${cNum ? "שליחת הודעה מוכנה ל" + esc(contact.name || "בן המשפחה") + " בוואטסאפ" : "שליחה לבן משפחה בוואטסאפ"}</button>${official}${cNum ? `<button class="btn" id="share-sms">אותה הודעה ב־SMS</button>` : ""}</div>
     ${dest}${steps}${clicked}${cmp}${ctxq}${why}
     <div class="actions">
       <button class="btn" id="save">שמירת התוצאה כתמונה</button>
@@ -551,7 +558,7 @@ document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { $("#msg"
 async function saveImage(r){
   await document.fonts.load("700 40px Cardo"); await document.fonts.load("400 24px 'Open Sans'");
   const W = 1080, c = document.createElement("canvas"), x = c.getContext("2d");
-  const col = {dont_click:"#b3261e", cant_verify:"#7a5200", matches_official:"#7a5200"}[r.verdict];
+  const col = {dont_click:"#b3261e", cant_verify:"#7a5200", matches_official:"#1D4B41"}[r.verdict];
   const lines = [];
   c.width = W; c.height = 1500; x.direction = "rtl"; x.textAlign = "right";
   const wrap = (t, font, maxW) => { x.font = font; const out = []; let cur = ""; for (const w of t.split(" ")) { const tr = cur ? cur + " " + w : w; if (x.measureText(tr).width > maxW && cur){ out.push(cur); cur = w; } else cur = tr; } if (cur) out.push(cur); return out; };
@@ -592,7 +599,7 @@ async function loadFamily(){
   const calm = !g.alerts.length ? `<div class="calm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><span>אין כרגע התראות פתוחות. כשמשהו חשוד יגיע, זה יופיע כאן מיד.</span></div>` : "";
   const total = g.counts.dont_click + g.counts.cant_verify + g.counts.matches_official;
   const feed = g.recent.length ? dedupe(g.recent).slice(0,8).map(e => `<li><span class="dot ${e.verdict}"></span><div class="${e.handled ? "done" : ""}">${LABEL[e.verdict]}${e.org ? " · " + esc(e.org) : ""}${e.handled ? " · טופל" : ""}<div class="h">${esc(e.host || "")}</div></div>${e.n > 1 ? `<span class="n">×${e.n}</span>` : ""}<time>${hm(e.ts)}</time></li>`).join("") : `<li style="color:var(--soft)">עוד לא נבדקו הודעות.</li>`;
-  el.innerHTML = `<h2>${esc(who)} – מה קורה <span class="badge-ex">נתוני דוגמה</span></h2><p class="note">תצוגה לדוגמה, עם נתונים מומצאים. חיבור אוטומטי בין שני טלפונים עוד לא קיים. מה שכן קיים: הודעה מוכנה שמי שמוגן/ת שולח/ת בעצמו/ה לבן משפחה, אחרי כל תוצאה (ובהגדרה אפשר לשמור למי).</p>
+  el.innerHTML = `<h2>${esc(who)} – מה קורה <span class="badge-ex">נתוני דוגמה</span></h2><p class="note">תצוגה לדוגמה, עם נתונים מומצאים. חיבור אוטומטי בין שני טלפונים עוד לא קיים. מה שכן קיים: הודעה מוכנה שנשלחת לבן משפחה רק כשלוחצים על שליחה, אחרי כל תוצאה (ובהגדרה אפשר לשמור למי).</p>
     ${settings.consented ? "" : `<p class="note">עוד לא הוגדרה הסכמה. עברו ללשונית "הגדרה" כדי להפעיל את השיתוף עם המשפחה.</p>`}
     ${settings.consented ? alerts + calm : ""}
     ${settings.consented ? `<div class="stats"><span><b>${total}</b>הודעות נבדקו</span><span><b>${g.counts.dont_click}</b>סומנו כמסוכנות</span></div>
@@ -608,11 +615,11 @@ function renderSetup(){
     ["התראות", "כדי להזהיר אותך כשמגיעה הודעה מסוכנת. בלי זה שומר לא יכול לפתוח התראה."],
     ["הודעות SMS", "כדי לבדוק הודעה ברגע שהיא מגיעה. התוכן לא נשמר ולא נשלח לאף אחד."],
     ["גישה להתראות (לוואטסאפ)", "לא חובה. מאשרים בהגדרות הטלפון, ואפשר לוותר."]];
-  el.innerHTML = `<h2>הגדרה חד־פעמית</h2><p class="lead">ממלאים פעם אחת. מי שמוגן/ת או בן משפחה לידה. אחר כך הכול קורה לבד.</p>
+  el.innerHTML = `<h2>הגדרה חד־פעמית</h2><p class="lead">ממלאים פעם אחת. מי שמשתמש בשומר או בן משפחה לידו. אחר כך הכול קורה לבד.</p>
     <p class="note">זו גרסת ניסיון. ההודעה נבדקת במחשב הזה ולא נשמרת. בגרסה לטלפון, שעוד לא הושלמה, הבדיקה תיעשה בטלפון עצמו.</p>
     <div class="form">
-      <h3 class="step-h">1. מי מוגן/ת, ולמי שולחים</h3>
-      <label class="f">איך קוראים למי שמוגן/ת?<input type="text" id="s-name" value="${esc(settings.name)}" placeholder="למשל: סבתא רחל"></label>
+      <h3 class="step-h">1. מי משתמש בשומר, ולמי שולחים</h3>
+      <label class="f">איך קוראים למי שמשתמש בשומר?<input type="text" id="s-name" value="${esc(settings.name)}" placeholder="למשל: סבתא רחל"></label>
       <label class="f">מי היא/הוא עבור בן המשפחה?<select id="s-rel">${["סבתא","סבא","אמא","אבא","אחר"].map(o => `<option ${o === settings.relation ? "selected" : ""}>${o}</option>`).join("")}</select></label>
       <label class="f">איך קוראים לבן/בת המשפחה שיקבלו הודעות?<input type="text" id="s-cname" value="${esc(c.name || "")}" placeholder="למשל: דנה"></label>
       <label class="f">מספר הטלפון שלו/ה (נייד)<input type="tel" id="s-cphone" inputmode="tel" dir="ltr" value="${esc(c.phone || "")}" placeholder="050-1234567"></label>
@@ -624,11 +631,11 @@ function renderSetup(){
       <div class="consent"><p>מה שומר עושה, ומה הוא לא עושה</p><ul>
         <li>בודק הודעות שמגיעות לטלפון, רק כדי לראות אם יש בהן קישור או בקשה חשודה.</li>
         <li>תוכן ההודעות לא נשמר ולא נשלח לאף אחד.</li>
-        <li>אין חיבור אוטומטי בין שני טלפונים. בן המשפחה מקבל הודעה רק כשמי שמוגן/ת לוחץ/ת על שליחה.</li>
+        <li>אין חיבור אוטומטי בין שני טלפונים. בן המשפחה מקבל הודעה רק כשלוחצים על שליחה.</li>
         <li>ההודעה המוכנה כוללת רק את התוצאה, שם הארגון וכתובת האתר, ולא את תוכן ההודעה.</li>
         <li>עד שמסמנים הסכמה, שום דבר לא נרשם.</li>
         <li>אפשר להפסיק בכל רגע בהגדרות הטלפון.</li></ul></div>
-      <label class="check-row"><input type="checkbox" id="s-ok" ${settings.consented ? "checked" : ""}><span>אני מי שמוגן/ת, קראתי והסכמתי (מי שמוגן/ת מסמן/ת בעצמו/ה)</span></label>
+      <label class="check-row"><input type="checkbox" id="s-ok" ${settings.consented ? "checked" : ""}><span>קראתי והסכמתי</span></label>
       <button class="btn primary" id="s-save">שמירת הגדרה</button>
     </div><div id="s-done"></div>`;
   $("#s-save").onclick = async () => {

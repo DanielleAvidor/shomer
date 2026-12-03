@@ -27,7 +27,7 @@
       "app": "אפליקציית דואר ישראל",
       "verified": true,
       "source": "National Cyber Directorate warning (JDN/Maariv coverage); Israel Hayom article naming israelpost.co.il as the official address",
-      "context_he": "ציפית לחבילה מדואר ישראל?"
+      "context_he": "ציפיתם לחבילה מדואר ישראל?"
     },
     {
       "id": "carmel_tunnels",
@@ -152,7 +152,7 @@
       "app": "אפליקציית בנק לאומי",
       "verified": true,
       "source": "Bank Leumi's own page (leumi.co.il/Articles/9596) says its SMS and email links lead to a URL containing leumi.co.il or bankleumi.co.il. leumicard.co.il removed: not confirmed as the bank's own domain. Checked 2026-11-21.",
-      "context_he": "יש לך עניין פתוח בבנק לאומי?",
+      "context_he": "יש לכם עניין פתוח בבנק לאומי?",
       "unconfirmed_domains": [
         "leumicard.co.il"
       ]
@@ -177,7 +177,7 @@
       "app": "אפליקציית בנק הפועלים",
       "verified": true,
       "source": "Bank Hapoalim's own site (bankhapoalim.co.il, fraud and security pages). poalim.co.il removed: not confirmed from the bank's site. Checked 2026-11-21.",
-      "context_he": "יש לך עניין פתוח בבנק הפועלים?",
+      "context_he": "יש לכם עניין פתוח בבנק הפועלים?",
       "unconfirmed_domains": [
         "poalim.co.il"
       ]
@@ -226,7 +226,7 @@
       "app": "",
       "verified": true,
       "source": "National Insurance's own site (btl.gov.il) and its warnings: real links always end in gov.il; sender name BituahLeumi. Other gov.il pages stay 'cannot verify'. Checked 2026-11-21.",
-      "context_he": "יש לך עניין פתוח בביטוח הלאומי?"
+      "context_he": "יש לכם עניין פתוח בביטוח הלאומי?"
     },
     {
       "id": "bank_discount",
@@ -247,7 +247,7 @@
       "app": "אפליקציית בנק דיסקונט",
       "verified": true,
       "source": "Bank Discount's own site and documents (www.discountbank.co.il). Checked 2026-11-21.",
-      "context_he": "יש לך עניין פתוח בבנק דיסקונט?"
+      "context_he": "יש לכם עניין פתוח בבנק דיסקונט?"
     },
     {
       "id": "bank_mizrahi",
@@ -269,7 +269,7 @@
       "app": "אפליקציית בנק מזרחי",
       "verified": true,
       "source": "Mizrahi-Tefahot's own fraud-warning page: 'The bank's website address is www.mizrahi-tefahot.co.il'. Checked 2026-11-21.",
-      "context_he": "יש לך עניין פתוח בבנק מזרחי?"
+      "context_he": "יש לכם עניין פתוח בבנק מזרחי?"
     },
     {
       "id": "paypal",
@@ -311,7 +311,7 @@
       "app": "",
       "verified": false,
       "source": "TO VERIFY from the official site",
-      "context_he": "ציפית לדבר מרשות המסים?"
+      "context_he": "ציפיתם לדבר מרשות המסים?"
     },
     {
       "id": "iec",
@@ -333,7 +333,7 @@
       "app": "אפליקציית חברת החשמל",
       "verified": true,
       "source": "IEC statements quoted by Israel National News and ESET Israel name iec.co.il as the official address (secondary reporting of the company's warning). Checked 2026-11-21.",
-      "context_he": "ציפית לחשבון או הודעה מחברת החשמל?"
+      "context_he": "ציפיתם לחשבון או הודעה מחברת החשמל?"
     },
     {
       "id": "maccabi",
@@ -376,6 +376,67 @@
       "verified": true,
       "source": "Clalit's own site pages at clalit.co.il (www.clalit.co.il). Checked 2026-11-21.",
       "context_he": "קבעת לאחרונה תור בכללית?"
+    },
+    {
+      "verified": false,
+      "domains": [],
+      "app": "",
+      "context_he": "יש לכם עניין פתוח בכרטיס האשראי?",
+      "id": "cal",
+      "name_he": "כאל",
+      "aliases": [
+        "כאל",
+        "cal",
+        "ויזה כאל"
+      ],
+      "brand_tokens": [
+        "cal-online",
+        "calonline"
+      ],
+      "unconfirmed_domains": [
+        "cal-online.co.il"
+      ],
+      "official_url": "https://www.cal-online.co.il",
+      "source": "Self-declared on the company site (llms.txt, read 2026-12-03); TO RE-CHECK on a security page"
+    },
+    {
+      "verified": false,
+      "domains": [],
+      "app": "",
+      "context_he": "יש לכם עניין פתוח בכרטיס האשראי?",
+      "id": "isracard",
+      "name_he": "ישראכרט",
+      "aliases": [
+        "ישראכרט",
+        "isracard"
+      ],
+      "brand_tokens": [
+        "isracard"
+      ],
+      "unconfirmed_domains": [
+        "isracard.co.il"
+      ],
+      "official_url": "https://www.isracard.co.il",
+      "source": "Court notice 2023-12-26 refers to digital.isracard.co.il (partial); TO RE-CHECK directly"
+    },
+    {
+      "verified": false,
+      "domains": [],
+      "app": "",
+      "context_he": "יש לכם עניין פתוח בכרטיס האשראי?",
+      "id": "max",
+      "name_he": "מקס",
+      "aliases": [
+        "מקס"
+      ],
+      "brand_tokens": [
+        "maxcard"
+      ],
+      "unconfirmed_domains": [
+        "max.co.il"
+      ],
+      "official_url": "https://www.max.co.il",
+      "source": "Court notice 2023-12-26 only; weak, TO RE-CHECK directly"
     }
   ],
   "shorteners": [
