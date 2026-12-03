@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "שומר – אימות מול האתר הרשמי (קריאה בלבד)",
+  "version": "0.1.0",
+  "description": "פותח את האתר הרשמי של הארגון, בחשבון שאת מחוברת אליו, וקורא אם יש שם משהו שמתאים להודעה. לא לוחץ, לא ממלא ולא שולח.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://israelpost.co.il/*", "https://*.israelpost.co.il/*"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_popup": "popup.html", "default_title": "שומר"},
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'none'"}
+}

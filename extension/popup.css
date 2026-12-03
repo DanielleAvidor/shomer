@@ -1,0 +1,5 @@
+body{width:340px;font:17px/1.5 system-ui,sans-serif;margin:0;padding:16px;color:#16302A;background:#E8EEE6}
+h1{margin:0 0 6px;font-size:24px}p{margin:0 0 10px}ol{padding-inline-start:20px}li{margin-bottom:10px}
+button{font:inherit;width:100%;min-height:48px;border:0;border-radius:12px;background:#1D4B41;color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid #8A5A00;outline-offset:2px}
+#res{margin-top:8px;padding:12px;border-radius:12px;background:#FBFBF7;min-height:24px}
