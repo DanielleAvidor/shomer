@@ -34,8 +34,8 @@ SHIM = """<script>
 (() => {
   const T = %s;
   const json = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers: {"Content-Type": "application/json"}});
-  const unknown = {applicable: false, verdict: "cant_verify", headline_he: "הבדיקה המלאה לא נטענה בדפדפן הזה",
-    advice_he: "אפשר לנסות שוב בעוד רגע, או לבדוק את ההודעות לדוגמה. את הגרסה המלאה אפשר גם להריץ על המחשב לפי ההוראות בעמוד הפרויקט בגיטהאב.",
+  const unknown = {applicable: false, verdict: "cant_verify", headline_he: "לא הצלחנו להשלים את הבדיקה כאן",
+    advice_he: "הדפדפן לא הצליח לטעון את מנוע הבדיקה. אפשר לרענן את הדף ולנסות שוב, או לבחור אחת מההודעות לדוגמה. אם משהו מדאיג אתכם בהודעה, אל תלחצו ושאלו מישהו מהמשפחה.",
     reasons_he: [], links: [], claimed_orgs: [], signals_he: [], signal_ids: [], steps_he: [], certain: false};
   const realFetch = window.fetch.bind(window);
   /* The full check: the Python engine itself, running in this browser through Pyodide (same files as the app's reference engine). Loaded in the background. */
@@ -63,6 +63,7 @@ def _check(text):
     const check = py.globals.get("_check");
     return t => JSON.parse(check(t));
   })());
+  const mine = [];
   window.__shomerEngine = loadEngine;
   setTimeout(() => loadEngine().catch(() => {}), 1500);
   const runFull = async text => {
@@ -76,8 +77,11 @@ def _check(text):
       let r = T[body.text];
       if (!r && body.text) r = await runFull(body.text);
       if (!r) return json(u === "/api/check" ? unknown : {error: true}, u === "/api/check" ? 200 : 500);
-      const out = {...r}; out.alert = body.channel === "sms" ? r.alert : r.alert_strict; return json(out);
+      const out = {...r}; out.alert = body.channel === "sms" ? r.alert : r.alert_strict;
+      if (r.applicable !== false || r.verdict) mine.unshift({id: Date.now(), ts: Math.floor(Date.now() / 1000), verdict: r.verdict, org: "", host: (r.links && r.links[0] && r.links[0].host) || "", tapped: false, handled: false, certain: !!r.certain});
+      return json(out);
     }
+    if (u === "/api/recent-mine") return json({recent: mine, settings: {name: "", relation: "", consented: false, external_ai: false}});
     if (u === "/api/guardian") {
       const now = Math.floor(Date.now() / 1000);
       return json({counts: {dont_click: 1, cant_verify: 1, matches_official: 1},
@@ -96,8 +100,10 @@ def _check(text):
 """ % json.dumps(table, ensure_ascii=False)
 
 out = html.replace("/static/fonts/", "fonts/")
-out = out.replace("בדמו הזה ההודעה נבדקת בשרת שרץ על המחשב שלכם, והטקסט שלה לא נשמר.",
-                  "הבדיקה רצה בדפדפן שלכם, עם אותו מנוע של האפליקציה, וההודעה לא נשלחת לשום מקום. בפעם הראשונה לוקח כמה שניות עד שהמנוע נטען.")
+# On the static site the "recently checked" list shows only what this visitor checked, never invented entries.
+_old = 'g = await get("/api/guardian"); } catch (e) { return; } settings = g.settings;'
+assert _old in out
+out = out.replace(_old, 'g = await get("/api/recent-mine"); } catch (e) { return; }', 1)
 # WebAssembly (Pyodide) needs this one extra permission; eval of strings stays blocked.
 out = out.replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'", 1)
 out = out.replace("<script>", SHIM + "<script>", 1)

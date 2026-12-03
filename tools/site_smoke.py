@@ -37,6 +37,10 @@ with sync_playwright() as p:
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    from urllib.parse import urlparse
+    site_host = urlparse(url).netloc
+    seen = []
+    pg.on("request", lambda r: seen.append((r.method, r.url)))
     pg.goto(url)
     pg.click("#tab-check")
     for text in MESSAGES:
@@ -56,6 +60,25 @@ with sync_playwright() as p:
         print(("OK  " if ok else "FAIL"), want, "<-", text[:50])
         if not ok: failed.append((text, want, got[:200]))
         pg.click("#again") if pg.locator("#again").count() else None
+    # Privacy and security claims the page makes, checked on the real page:
+    foreign = [u for m, u in seen if not u.startswith(("data:", "blob:")) and urlparse(u).netloc != site_host]
+    writes = [(m, u) for m, u in seen if m not in ("GET", "HEAD")]
+    og = pg.locator('meta[property="og:image"]').get_attribute("content") or ""
+    if not og.endswith("/og.png"): failed.append(("og:image missing", og, ""))
+    elif url.startswith("http://127"):
+        import urllib.request
+        try:
+            if urllib.request.urlopen(url + "og.png", timeout=10).status != 200: failed.append(("og.png not served", "", ""))
+        except Exception as e: failed.append(("og.png not served", str(e)[:80], ""))
+    csp = pg.locator('meta[http-equiv="Content-Security-Policy"]').get_attribute("content") or ""
+    stored = str(pg.context.storage_state())
+    for text in MESSAGES:
+        if text[:25] in stored: failed.append((text, "message text found in browser storage", ""))
+    if foreign: failed.append(("requests to other hosts", foreign[:5], ""))
+    if writes: failed.append(("non-GET requests", writes[:5], ""))
+    if "default-src 'none'" not in csp or "'unsafe-eval'" in csp or "connect-src 'self'" not in csp:
+        failed.append(("content security policy too loose", csp, ""))
+    print("requests:", len(seen), "| other hosts:", len(foreign), "| non-GET:", len(writes), "| CSP ok:", not any("security policy" in str(f[0]) for f in failed))
     b.close()
 if httpd: httpd.shutdown()
 if errors: print("page errors:", errors[:3])

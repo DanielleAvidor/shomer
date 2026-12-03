@@ -6,6 +6,17 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#E8EEE6">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="בודקים הודעה חשודה לפני שלוחצים. שומר משווה את הקישור לכתובת הרשמית של הארגון, בעברית פשוטה, ואף פעם לא אומר שהודעה בטוחה. הבדיקה רצה אצלכם, וההודעה לא נשלחת לשום מקום.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="שומר – בודקים הודעה לפני שלוחצים">
+<meta property="og:description" content="משווה את הקישור לכתובת הרשמית של הארגון ואומר בעברית פשוטה מה לעשות. הבדיקה רצה אצלכם, ושום דבר לא נשלח החוצה.">
+<meta property="og:image" content="https://danielleavidor.github.io/shomer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://danielleavidor.github.io/shomer/">
+<meta name="twitter:card" content="summary_large_image">
 <title>שומר – בודקים הודעה לפני שלוחצים</title>
 <style>
   @font-face{font-family:"Open Sans";src:url(fonts/opensans.woff) format("woff");font-weight:400 800;font-display:swap}
@@ -37,12 +48,23 @@
   .brand h1{font:800 36px/1 var(--serif);margin:0;color:var(--ink)}
   .brand span{font-size:16px;color:var(--soft);border-inline-start:1.5px solid var(--line-strong);padding-inline-start:12px;line-height:1.3}
   nav{display:flex;flex-wrap:wrap;gap:2px;margin-inline-start:auto;width:100%}
+  @media(max-width:520px){nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{padding:0 4px;font-size:16px;min-height:56px}}
   nav button{flex:1;white-space:nowrap;min-height:52px;border:0;background:transparent;color:var(--soft);font:600 17px var(--sans);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-1px;padding:0 6px}
   nav button:hover{color:var(--ink)}
   nav button[aria-selected="true"]{color:var(--pine-d);border-bottom-color:var(--pine);font-weight:800}
   @media(min-width:760px){nav{width:auto}nav button{flex:none;padding:0 22px}}
   @media(max-width:520px){.brand span{display:none}}
-  main{max-width:1120px;margin:0 auto;padding:28px 20px 72px}
+  main{max-width:1120px;margin:0 auto;padding:28px 20px 40px}
+  .badge-ex{display:inline-block;vertical-align:middle;margin-inline-start:8px;font:700 15px var(--sans);padding:3px 12px;border-radius:999px;border:1.5px solid #8A5A00;color:#8A5A00}
+  .hero{margin:0 0 22px}.hero h2{font:800 31px/1.25 var(--serif);margin:0 0 8px;color:var(--ink)}.hero p{font-size:18px;line-height:1.55;color:var(--soft);margin:0;max-width:34em}
+  .trust{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:6px}.trust li{font-size:17px;color:var(--ink);padding-inline-start:26px;position:relative}
+  .trust li::before{content:"";position:absolute;inset-inline-start:3px;top:.42em;width:12px;height:6px;border-left:3px solid var(--pine);border-bottom:3px solid var(--pine);transform:rotate(-45deg)}
+  #busy{display:flex;gap:12px;align-items:center;padding:14px 16px;margin-bottom:14px;background:var(--wash,#dde6db);border-radius:14px;font-size:17px;color:var(--ink)}
+  .spin{flex:none;width:22px;height:22px;border:3px solid var(--pine);border-top-color:transparent;border-radius:50%}
+  @media(prefers-reduced-motion:no-preference){.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+  .foot-links{max-width:1120px;margin:0 auto;padding:18px 20px 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 22px;font-size:16px;color:var(--soft)}
+  .foot-links a{color:var(--pine-d);text-underline-offset:3px}
+  @media(max-width:520px){.hero h2{font-size:26px}}
 
   /* check screen */
   /* ---- inbox: a phone lock screen. The agent speaks on its own; the person need not open anything ---- */
@@ -91,7 +113,7 @@
   label.q{display:block;font:800 30px/1.25 var(--serif);margin-bottom:14px}
   textarea{display:block;width:100%;min-height:176px;font:400 20px/1.6 var(--sans);padding:16px 18px;color:var(--ink);background:var(--sheet);border:1.5px solid var(--line-strong);border-radius:16px;resize:vertical;box-shadow:inset 0 2px 0 rgba(22,48,42,.04)}
   textarea:focus{border-color:var(--pine);box-shadow:0 0 0 4px rgba(29,75,65,.16)}
-  textarea::placeholder{color:var(--dim)}
+  textarea::placeholder{color:#5E6F68}
   .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
   .row>#go{flex:1 1 100%}.row>#paste{flex:1 1 100%}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 20px;border-radius:14px;border:1.5px solid var(--line-strong);background:var(--sheet);color:var(--ink);font:700 17px/1.2 var(--sans);cursor:pointer;text-decoration:none;text-align:center;white-space:nowrap}
@@ -105,13 +127,13 @@
   .hint{font-size:16px;color:var(--soft);margin:12px 0 0;max-width:46ch}
   .samples{margin-top:26px}
   .samples b,.recent h2{font:700 17px var(--sans);color:var(--soft);display:block;margin:0 0 10px}
-  .chip{min-height:48px;padding:0 16px;margin:0 0 8px 8px;border-radius:12px;border:1.5px dashed var(--line-strong);background:transparent;cursor:pointer;font-size:17px;color:var(--ink)}
+  .chip{min-height:48px;padding:0 16px;margin:0 0 8px 8px;border-radius:12px;border:1.5px solid var(--line-strong);background:var(--sheet,#fbfbf7);cursor:pointer;font-size:17px;color:var(--ink)}
   .chip:hover{border-style:solid;border-color:var(--pine);background:var(--sheet)}
   .recent ul{list-style:none;margin:0;padding:0}
   .recent li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:17px}
   .recent li>div,.feed li>div{min-width:0;flex:1}
   .dot{flex:none;width:14px;height:14px;border-radius:50%}
-  .dot.dont_click{background:var(--red)} .dot.cant_verify{background:#C28A12} .dot.matches_official{background:#C28A12}
+  .dot.dont_click{background:var(--red)} .dot.cant_verify{background:#8A5A00} .dot.matches_official{background:#8A5A00}
   .recent time,.feed time{margin-inline-start:auto;font-size:16px;color:var(--soft);white-space:nowrap}
   .h{direction:ltr;unicode-bidi:isolate;text-align:right;font:400 15px var(--mono);color:var(--soft);overflow-wrap:anywhere}
   .recent .h{text-align:start}
@@ -227,9 +249,9 @@
 <div class="top"><div class="top-in">
   <div class="brand"><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="50" r="37" stroke="currentColor" stroke-width="2" stroke-dasharray="1.2 4.6" stroke-linecap="round"/><path d="M191 0 82 1291H243L304 554Q371 570 432.0 598.5Q493 627 533 674Q580 731 603.5 813.0Q627 895 636 988L664 1291H821L793 989Q780 855 750.0 759.5Q720 664 659 593Q603 525 521.5 485.0Q440 445 323 425Q321 425 319.0 424.5Q317 424 316 424L340 136H619Q757 136 875.0 210.5Q993 285 1070 420Q1146 557 1163 730L1216 1291H1374L1320 728Q1309 613 1276.0 512.5Q1243 412 1190 325Q1136 237 1065.0 170.0Q994 103 896 61Q832 28 759.5 14.0Q687 0 609 0Z" transform="translate(25.25 72.95) scale(.034 -.034)" fill="currentColor" stroke="currentColor" stroke-width="70" stroke-linejoin="round"/></svg><h1>שומר</h1><span>בודקים הודעה<br>לפני שלוחצים</span></div>
   <nav role="tablist" aria-label="מסכים" id="tabs">
-    <button role="tab" id="tab-inbox" aria-selected="true">הודעות נכנסות</button>
-    <button role="tab" id="tab-check" aria-selected="false">בדיקה ידנית</button>
-    <button role="tab" id="tab-fam" aria-selected="false">משפחה (דוגמה)</button>
+    <button role="tab" id="tab-check" aria-selected="true">בדיקה</button>
+    <button role="tab" id="tab-inbox" aria-selected="false" aria-label="הדגמה: הודעות על מסך הנעילה">בטלפון</button>
+    <button role="tab" id="tab-fam" aria-selected="false" aria-label="משפחה, תצוגה לדוגמה">משפחה</button>
     <button role="tab" id="tab-setup" aria-selected="false">הגדרה</button>
   </nav>
 </div></div>
@@ -255,6 +277,8 @@
 
 <section id="p-check" class="check" role="tabpanel" aria-labelledby="tab-check" hidden>
   <div class="input-col">
+    <div class="hero"><h2>קיבלתם הודעה חשודה? בדקו אותה לפני שלוחצים.</h2>
+    <p>שומר משווה את הקישור לכתובת הרשמית של הארגון, ואומר בעברית פשוטה מה לעשות. הוא אף פעם לא אומר "בטוח".</p></div>
     <label class="q" for="msg">איזו הודעה קיבלתם?</label>
     <textarea id="msg" placeholder="הדביקו כאן את ההודעה"></textarea>
     <div class="row">
@@ -262,7 +286,7 @@
       <button class="btn" id="paste">הדביקו מה שהעתקתי</button>
     </div>
     <p class="hint">איך מעתיקים? לוחצים ומחזיקים על ההודעה, בוחרים "העתק", ואז לוחצים כאן ובוחרים "הדבק". ההודעה נבדקת מיד.</p>
-    <p class="hint">הבדיקה רצה בדפדפן שלכם, עם אותו מנוע של האפליקציה, וההודעה לא נשלחת לשום מקום. בפעם הראשונה לוקח כמה שניות עד שהמנוע נטען.</p>
+    <ul class="trust"><li>הבדיקה רצה אצלכם</li><li>ההודעה לא נשלחת לשום מקום ולא נשמרת</li><li>בלי הרשמה ובלי פרטים אישיים</li></ul>
     <div class="samples" id="samples"><b>רוצים לנסות? בחרו דוגמה:</b>
       <button class="chip" data-ex="0">דואר ישראל – דוגמה א</button>
       <button class="chip" data-ex="1">דואר ישראל – דוגמה ב</button>
@@ -271,7 +295,11 @@
       <button class="chip" data-ex="4">הודעה מ"הנכד"</button>
     </div>
   </div>
-  <div class="result-col"><div id="out"></div></div>
+  <div class="result-col"><div id="busy" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span><span>מכינים את הבדיקה בדפדפן שלכם. בפעם הראשונה זה לוקח כמה שניות, ושום דבר לא נשלח החוצה.</span></div><div id="out"></div></div>
+<footer class="foot-links"><span>פרויקט מוצר בקוד פתוח</span>
+  <a href="https://github.com/DanielleAvidor/shomer" target="_blank" rel="noopener">הקוד והבדיקות האוטומטיות</a>
+  <a href="https://github.com/DanielleAvidor/shomer/blob/main/docs/PRD.md" target="_blank" rel="noopener">מסמך הדרישות</a>
+  <a href="https://github.com/DanielleAvidor/shomer/blob/main/docs/EVIDENCE.md" target="_blank" rel="noopener">ראיות והגבלות</a></footer>
 <div id="toast" class="toast" role="alert" hidden></div>
 <template id="tpl-ill"><svg viewBox="0 0 440 400" fill="none" role="img" aria-label="טלפון עם הודעה שבה קישור, ועדשה מגדלת שמסמנת אותו בסימן עצירה">
   <ellipse cx="205" cy="372" rx="130" ry="14" fill="#16302A" opacity=".08"/>
@@ -311,8 +339,8 @@
 (() => {
   const T = {"מה קורה? מתי מתפנה לקפה? https://waze.com/ul?q=cafe": {"verdict": "cant_verify", "headline_he": "לא הצלחנו לבדוק. אל תלחצו ושאלו מישהו מהמשפחה", "advice_he": "אם ההודעה נוגעת לכם, פתחו בעצמכם את האפליקציה או האתר הרשמי, או התקשרו למוקד הרשמי.", "reasons_he": ["זה קישור לאתר מוכר, לא לאתר של הגוף שהוזכר בהודעה, ולכן לא בדקנו אותו"], "claimed_orgs": [], "links": [{"url": "https://waze.com/ul?q=cafe", "host": "waze.com", "verdict": "cant_verify", "reasons": ["זה קישור לאתר מוכר, לא לאתר של הגוף שהוזכר בהודעה, ולכן לא בדקנו אותו"], "matched_org": null, "real_domain": "waze.com", "official_domain": "", "org_name": ""}], "official_url": null, "applicable": true, "signals_he": [], "steps_he": ["אל תלחצו ואל תענו", "שאלו מישהו מהמשפחה", "פתחו בעצמכם את האפליקציה או האתר הרשמי"], "if_clicked_he": ["אל תכניסו שום פרט נוסף", "אם הזנתם פרטי כרטיס אשראי, התקשרו מיד לחברת האשראי וחסמו את הכרטיס", "אם הזנתם סיסמה, החליפו אותה עכשיו, וגם בכל מקום שבו השתמשתם באותה סיסמה", "ספרו למשפחה, ודווחו למוקד הסייבר הלאומי בטלפון 119"], "share_text_he": "בדקתי הודעה עם שומר. התוצאה: לא הצלחנו לבדוק. אל תלחצו ושאלו מישהו מהמשפחה. הקישור פותח את האתר waze.com. אפשר להסתכל על זה יחד?", "kind": "link", "escalated_by_advisor": false, "context_question_he": "", "certain": false, "signal_ids": [], "unsupported_language": false, "alert": false, "alert_strict": false, "event_id": null}, "דואר ישראל: החבילה שלך נעצרה בגלל כתובת שגויה. אנא אשר כתובת https://israelpost.paliet.top/il": {"verdict": "dont_click", "headline_he": "אל תלחצו על הקישור", "advice_he": "אל תמסרו פרטים ואל תשלמו דרך ההודעה. אם זה נוגע לכם, פתחו בעצמכם את האפליקציה או האתר הרשמי.", "reasons_he": ["הכתובת מנסה לחקות את דואר ישראל אבל היא לא האתר שלהם"], "claimed_orgs": ["israel_post"], "links": [{"url": "https://israelpost.paliet.top/il", "host": "israelpost.paliet.top", "verdict": "dont_click", "reasons": ["הכתובת מנסה לחקות את דואר ישראל אבל היא לא האתר שלהם"], "matched_org": "israel_post", "real_domain": "paliet.top", "official_domain": "israelpost.co.il", "org_name": "דואר ישראל"}], "official_url": "https://israelpost.co.il", "applicable": true, "signals_he": [], "steps_he": ["אל תלחצו על הקישור ואל תענו להודעה", "אל תמסרו פרטים, סיסמאות או קודים", "פתחו בעצמכם את אפליקציית דואר ישראל", "ספרו לבן משפחה"], "if_clicked_he": ["אל תכניסו שום פרט נוסף", "אם הזנתם פרטי כרטיס אשראי, התקשרו מיד לחברת האשראי וחסמו את הכרטיס", "אם הזנתם סיסמה, החליפו אותה עכשיו, וגם בכל מקום שבו השתמשתם באותה סיסמה", "ספרו למשפחה, ודווחו למוקד הסייבר הלאומי בטלפון 119"], "share_text_he": "בדקתי הודעה עם שומר. התוצאה: אל תלחצו על הקישור. הקישור פותח את האתר israelpost.paliet.top. אפשר להסתכל על זה יחד?", "kind": "link", "escalated_by_advisor": false, "context_question_he": "ציפית לחבילה מדואר ישראל?", "certain": true, "signal_ids": [], "unsupported_language": false, "alert": true, "alert_strict": true, "event_id": null}, "מי מביא עוגה לשבת? אני מביאה את הפירות": {"verdict": "cant_verify", "headline_he": "לא הצלחנו לבדוק. אין בהודעה קישור או בקשה, וזה לא אישור", "advice_he": "אין בהודעה קישור או בקשה שאפשר לבדוק. זה לא אומר שההודעה בטוחה. אם משהו מרגיש לא בסדר, שאלו מישהו מהמשפחה.", "reasons_he": [], "claimed_orgs": [], "links": [], "official_url": null, "applicable": false, "signals_he": [], "steps_he": [], "if_clicked_he": [], "share_text_he": "בדקתי הודעה עם שומר. התוצאה: לא הצלחנו לבדוק. אין בהודעה קישור או בקשה, וזה לא אישור. אפשר להסתכל על זה יחד?", "kind": "content", "escalated_by_advisor": false, "context_question_he": "", "certain": false, "signal_ids": [], "unsupported_language": false, "alert": false, "alert_strict": false, "event_id": null}, "דואר ישראל: החבילה שלך הגיעה לסניף. מעקב: https://israelpost.co.il/track": {"verdict": "matches_official", "headline_he": "הכתובת היא של האתר הרשמי, אבל זה לא אישור להודעה", "advice_he": "זה לא אומר שההודעה בטוחה. הדרך המומלצת היא לפתוח את האפליקציה או האתר הרשמי בעצמכם ולא דרך ההודעה.", "reasons_he": ["הכתובת תואמת לאתר הרשמי של דואר ישראל"], "claimed_orgs": ["israel_post"], "links": [{"url": "https://israelpost.co.il/track", "host": "israelpost.co.il", "verdict": "matches_official", "reasons": ["הכתובת תואמת לאתר הרשמי של דואר ישראל"], "matched_org": "israel_post", "real_domain": "israelpost.co.il", "official_domain": "israelpost.co.il", "org_name": "דואר ישראל"}], "official_url": "https://israelpost.co.il", "applicable": true, "signals_he": [], "steps_he": ["פתחו בעצמכם את אפליקציית דואר ישראל, ולא דרך ההודעה"], "if_clicked_he": [], "share_text_he": "בדקתי הודעה עם שומר. התוצאה: הכתובת היא של האתר הרשמי, אבל זה לא אישור להודעה. הקישור פותח את האתר israelpost.co.il. אפשר להסתכל על זה יחד?", "kind": "link", "escalated_by_advisor": false, "context_question_he": "ציפית לחבילה מדואר ישראל?", "certain": false, "signal_ids": [], "unsupported_language": false, "alert": false, "alert_strict": false, "event_id": null}, "היי סבתא, זה אני, החלפתי מספר. אפשר להעביר לי דחוף 2,500 שקל? אל תגידי לאמא": {"verdict": "dont_click", "headline_he": "אל תעבירו כסף. ייתכן שזה לא מי שחשבתם", "advice_he": "התקשרו אליו במספר שאתם מכירים, לפני שאתם מעבירים כסף.", "reasons_he": ["ההודעה מלחיצה אתכם לפעול מהר", "ההודעה מתחזה למישהו מהמשפחה ומבקשת כסף. כדאי להתקשר אליו במספר שאתם מכירים", "ההודעה פותחת כמו הודעה ממישהו מהמשפחה עם מספר חדש"], "claimed_orgs": [], "links": [], "official_url": null, "applicable": true, "signals_he": ["ההודעה מלחיצה אתכם לפעול מהר", "ההודעה מתחזה למישהו מהמשפחה ומבקשת כסף. כדאי להתקשר אליו במספר שאתם מכירים", "ההודעה פותחת כמו הודעה ממישהו מהמשפחה עם מספר חדש"], "steps_he": ["אל תעבירו כסף ואל תשלחו קודים", "התקשרו לאדם במספר שכבר שמור אצלכם ושמעו את הקול שלו", "ספרו לבן משפחה"], "if_clicked_he": [], "share_text_he": "בדקתי הודעה עם שומר. התוצאה: אל תעבירו כסף. ייתכן שזה לא מי שחשבתם. אפשר להסתכל על זה יחד?", "kind": "content", "escalated_by_advisor": false, "context_question_he": "", "certain": true, "signal_ids": ["urgency", "family", "family_intro"], "unsupported_language": false, "alert": true, "alert_strict": true, "event_id": null}, "בנק לאומי: קוד האימות שלך הוא 482913. אל תמסור אותו לאף אחד, גם לא לנציג הבנק.": {"verdict": "cant_verify", "headline_he": "זו הודעה עם קוד. אל תמסרו את הקוד לאף אחד", "advice_he": "אם לא ביקשתם את הקוד, אל תעשו כלום. אם משהו מדאיג אתכם, התקשרו לבנק במספר הרשמי.", "reasons_he": ["זו נראית הודעת קוד רגילה, וההודעה עצמה מזהירה לא למסור אותו"], "claimed_orgs": ["bank_leumi"], "links": [], "official_url": "https://www.leumi.co.il", "applicable": true, "signals_he": [], "steps_he": ["אל תמסרו את הקוד לאף אחד, גם לא למי שמציג את עצמו כנציג של הבנק"], "if_clicked_he": [], "share_text_he": "בדקתי הודעה עם שומר. התוצאה: זו הודעה עם קוד. אל תמסרו את הקוד לאף אחד. אפשר להסתכל על זה יחד?", "kind": "content", "escalated_by_advisor": false, "context_question_he": "יש לך עניין פתוח בבנק לאומי?", "certain": false, "signal_ids": [], "unsupported_language": false, "alert": false, "alert_strict": false, "event_id": null}, "כביש 6: חוב פתוח לתשלום. שלמו תוך 24 שעות כדי למנוע קנס נוסף https://kvish6.co.il.pay-now.top/bills": {"verdict": "dont_click", "headline_he": "אל תלחצו על הקישור", "advice_he": "אל תמסרו פרטים ואל תשלמו דרך ההודעה. אם זה נוגע לכם, פתחו בעצמכם את האפליקציה או האתר הרשמי.", "reasons_he": ["הכתובת מנסה לחקות את כביש 6 (דרך ארץ) אבל היא לא האתר שלהם", "ההודעה מלחיצה אתכם לפעול מהר", "ההודעה מאיימת על חסימה, קנס או עיקול", "ההודעה מבקשת תשלום"], "claimed_orgs": ["kvish6"], "links": [{"url": "https://kvish6.co.il.pay-now.top/bills", "host": "kvish6.co.il.pay-now.top", "verdict": "dont_click", "reasons": ["הכתובת מנסה לחקות את כביש 6 (דרך ארץ) אבל היא לא האתר שלהם"], "matched_org": "kvish6", "real_domain": "pay-now.top", "official_domain": "kvish6.co.il", "org_name": "כביש 6 (דרך ארץ)"}], "official_url": "https://www.kvish6.co.il", "applicable": true, "signals_he": ["ההודעה מלחיצה אתכם לפעול מהר", "ההודעה מאיימת על חסימה, קנס או עיקול", "ההודעה מבקשת תשלום"], "steps_he": ["אל תלחצו על הקישור ואל תענו להודעה", "אל תמסרו פרטים, סיסמאות או קודים", "פתחו בעצמכם את האתר הרשמי של כביש 6 (דרך ארץ)", "ספרו לבן משפחה"], "if_clicked_he": ["אל תכניסו שום פרט נוסף", "אם הזנתם פרטי כרטיס אשראי, התקשרו מיד לחברת האשראי וחסמו את הכרטיס", "אם הזנתם סיסמה, החליפו אותה עכשיו, וגם בכל מקום שבו השתמשתם באותה סיסמה", "ספרו למשפחה, ודווחו למוקד הסייבר הלאומי בטלפון 119"], "share_text_he": "בדקתי הודעה עם שומר. התוצאה: אל תלחצו על הקישור. הקישור פותח את האתר kvish6.co.il.pay-now.top. אפשר להסתכל על זה יחד?", "kind": "link", "escalated_by_advisor": false, "context_question_he": "נסעת בכביש 6 לאחרונה?", "certain": true, "signal_ids": ["urgency", "threat", "payment"], "unsupported_language": false, "alert": true, "alert_strict": true, "event_id": null}, "תזכרי שיש רופא ביום ג׳ ב-10 בבוקר, אני אבוא לקחת אותך": {"verdict": "cant_verify", "headline_he": "לא הצלחנו לבדוק. אין בהודעה קישור או בקשה, וזה לא אישור", "advice_he": "אין בהודעה קישור או בקשה שאפשר לבדוק. זה לא אומר שההודעה בטוחה. אם משהו מרגיש לא בסדר, שאלו מישהו מהמשפחה.", "reasons_he": [], "claimed_orgs": [], "links": [], "official_url": null, "applicable": false, "signals_he": [], "steps_he": [], "if_clicked_he": [], "share_text_he": "בדקתי הודעה עם שומר. התוצאה: לא הצלחנו לבדוק. אין בהודעה קישור או בקשה, וזה לא אישור. אפשר להסתכל על זה יחד?", "kind": "content", "escalated_by_advisor": false, "context_question_he": "", "certain": false, "signal_ids": [], "unsupported_language": false, "alert": false, "alert_strict": false, "event_id": null}, "בנק הפועלים: חשבונך ייחסם היום. התקשרו עכשיו למספר 03-5551234": {"verdict": "dont_click", "headline_he": "אל תענו ואל תשלמו", "advice_he": "אל תמסרו פרטים ואל תענו להודעה. אם זה נוגע לכם, פנו בעצמכם דרך האתר, האפליקציה או הטלפון הרשמיים.", "reasons_he": ["ההודעה מאיימת על חסימה, קנס או עיקול", "ההודעה מבקשת להתקשר למספר טלפון, וזה לא משהו שאנחנו יכולים לבדוק", "ההודעה מציגה את עצמה כמגיעה מבנק הפועלים אבל אין בה קישור שאפשר לבדוק"], "claimed_orgs": ["bank_hapoalim"], "links": [], "official_url": "https://www.bankhapoalim.co.il", "applicable": true, "signals_he": ["ההודעה מאיימת על חסימה, קנס או עיקול"], "steps_he": ["אל תענו ואל תחזרו למי ששלח", "אל תמסרו פרטים, סיסמאות או קודים", "פתחו בעצמכם את אפליקציית בנק הפועלים", "ספרו לבן משפחה"], "if_clicked_he": [], "share_text_he": "בדקתי הודעה עם שומר. התוצאה: אל תענו ואל תשלמו. אפשר להסתכל על זה יחד?", "kind": "content", "escalated_by_advisor": false, "context_question_he": "יש לך עניין פתוח בבנק הפועלים?", "certain": false, "signal_ids": ["threat"], "unsupported_language": false, "alert": true, "alert_strict": false, "event_id": null}, "מנהרות הכרמל: חוב פתוח. לתשלום https://carmeltunnels.co.il.pay-now.top/bills": {"verdict": "dont_click", "headline_he": "אל תלחצו על הקישור", "advice_he": "אל תמסרו פרטים ואל תשלמו דרך ההודעה. אם זה נוגע לכם, פתחו בעצמכם את האפליקציה או האתר הרשמי.", "reasons_he": ["הכתובת מנסה לחקות את מנהרות הכרמל אבל היא לא האתר שלהם", "ההודעה מבקשת תשלום"], "claimed_orgs": ["carmel_tunnels"], "links": [{"url": "https://carmeltunnels.co.il.pay-now.top/bills", "host": "carmeltunnels.co.il.pay-now.top", "verdict": "dont_click", "reasons": ["הכתובת מנסה לחקות את מנהרות הכרמל אבל היא לא האתר שלהם"], "matched_org": "carmel_tunnels", "real_domain": "pay-now.top", "official_domain": "carmeltunnels.co.il", "org_name": "מנהרות הכרמל"}], "official_url": "https://www.carmeltunnels.co.il/bills", "applicable": true, "signals_he": ["ההודעה מבקשת תשלום"], "steps_he": ["אל תלחצו על הקישור ואל תענו להודעה", "אל תמסרו פרטים, סיסמאות או קודים", "פתחו בעצמכם את האתר הרשמי של מנהרות הכרמל", "ספרו לבן משפחה"], "if_clicked_he": ["אל תכניסו שום פרט נוסף", "אם הזנתם פרטי כרטיס אשראי, התקשרו מיד לחברת האשראי וחסמו את הכרטיס", "אם הזנתם סיסמה, החליפו אותה עכשיו, וגם בכל מקום שבו השתמשתם באותה סיסמה", "ספרו למשפחה, ודווחו למוקד הסייבר הלאומי בטלפון 119"], "share_text_he": "בדקתי הודעה עם שומר. התוצאה: אל תלחצו על הקישור. הקישור פותח את האתר carmeltunnels.co.il.pay-now.top. אפשר להסתכל על זה יחד?", "kind": "link", "escalated_by_advisor": false, "context_question_he": "נסעת במנהרות הכרמל לאחרונה?", "certain": true, "signal_ids": ["payment"], "unsupported_language": false, "alert": true, "alert_strict": true, "event_id": null}, "אבא זה אני, הטלפון נפל ואני במספר חדש. תעביר לי 2,000 ש\"ח דחוף": {"verdict": "dont_click", "headline_he": "אל תעבירו כסף. ייתכן שזה לא מי שחשבתם", "advice_he": "התקשרו אליו במספר שאתם מכירים, לפני שאתם מעבירים כסף.", "reasons_he": ["ההודעה מלחיצה אתכם לפעול מהר", "ההודעה מתחזה למישהו מהמשפחה ומבקשת כסף. כדאי להתקשר אליו במספר שאתם מכירים", "ההודעה פותחת כמו הודעה ממישהו מהמשפחה עם מספר חדש"], "claimed_orgs": [], "links": [], "official_url": null, "applicable": true, "signals_he": ["ההודעה מלחיצה אתכם לפעול מהר", "ההודעה מתחזה למישהו מהמשפחה ומבקשת כסף. כדאי להתקשר אליו במספר שאתם מכירים", "ההודעה פותחת כמו הודעה ממישהו מהמשפחה עם מספר חדש"], "steps_he": ["אל תעבירו כסף ואל תשלחו קודים", "התקשרו לאדם במספר שכבר שמור אצלכם ושמעו את הקול שלו", "ספרו לבן משפחה"], "if_clicked_he": [], "share_text_he": "בדקתי הודעה עם שומר. התוצאה: אל תעבירו כסף. ייתכן שזה לא מי שחשבתם. אפשר להסתכל על זה יחד?", "kind": "content", "escalated_by_advisor": false, "context_question_he": "", "certain": true, "signal_ids": ["urgency", "family", "family_intro"], "unsupported_language": false, "alert": true, "alert_strict": true, "event_id": null}};
   const json = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers: {"Content-Type": "application/json"}});
-  const unknown = {applicable: false, verdict: "cant_verify", headline_he: "הבדיקה המלאה לא נטענה בדפדפן הזה",
-    advice_he: "אפשר לנסות שוב בעוד רגע, או לבדוק את ההודעות לדוגמה. את הגרסה המלאה אפשר גם להריץ על המחשב לפי ההוראות בעמוד הפרויקט בגיטהאב.",
+  const unknown = {applicable: false, verdict: "cant_verify", headline_he: "לא הצלחנו להשלים את הבדיקה כאן",
+    advice_he: "הדפדפן לא הצליח לטעון את מנוע הבדיקה. אפשר לרענן את הדף ולנסות שוב, או לבחור אחת מההודעות לדוגמה. אם משהו מדאיג אתכם בהודעה, אל תלחצו ושאלו מישהו מהמשפחה.",
     reasons_he: [], links: [], claimed_orgs: [], signals_he: [], signal_ids: [], steps_he: [], certain: false};
   const realFetch = window.fetch.bind(window);
   /* The full check: the Python engine itself, running in this browser through Pyodide (same files as the app's reference engine). Loaded in the background. */
@@ -340,6 +368,7 @@ def _check(text):
     const check = py.globals.get("_check");
     return t => JSON.parse(check(t));
   })());
+  const mine = [];
   window.__shomerEngine = loadEngine;
   setTimeout(() => loadEngine().catch(() => {}), 1500);
   const runFull = async text => {
@@ -353,8 +382,11 @@ def _check(text):
       let r = T[body.text];
       if (!r && body.text) r = await runFull(body.text);
       if (!r) return json(u === "/api/check" ? unknown : {error: true}, u === "/api/check" ? 200 : 500);
-      const out = {...r}; out.alert = body.channel === "sms" ? r.alert : r.alert_strict; return json(out);
+      const out = {...r}; out.alert = body.channel === "sms" ? r.alert : r.alert_strict;
+      if (r.applicable !== false || r.verdict) mine.unshift({id: Date.now(), ts: Math.floor(Date.now() / 1000), verdict: r.verdict, org: "", host: (r.links && r.links[0] && r.links[0].host) || "", tapped: false, handled: false, certain: !!r.certain});
+      return json(out);
     }
+    if (u === "/api/recent-mine") return json({recent: mine, settings: {name: "", relation: "", consented: false, external_ai: false}});
     if (u === "/api/guardian") {
       const now = Math.floor(Date.now() / 1000);
       return json({counts: {dont_click: 1, cant_verify: 1, matches_official: 1},
@@ -420,7 +452,7 @@ function hostHtml(host){
 }
 
 /* ---------- tabs ---------- */
-const TABS = ["inbox","check","fam","setup"];
+const TABS = ["check","inbox","fam","setup"];
 function show(tab){
   for (const t of TABS){ const b = $("#tab-"+t); b.setAttribute("aria-selected", t === tab); b.tabIndex = t === tab ? 0 : -1; b.setAttribute("aria-controls", "p-"+t); $("#p-"+t).hidden = t !== tab; }
   if (tab === "inbox") simEnter(); if (tab === "fam") loadFamily(); if (tab === "setup") renderSetup(); if (tab === "check") loadRecent();
@@ -501,10 +533,11 @@ function reveal(el = $("#out")){
 async function run(){
   const text = $("#msg").value.trim(); if (!text){ $("#msg").focus(); $("#out").innerHTML = `<p class="note" role="status">קודם מדביקים כאן את ההודעה שקיבלתם, ואז לוחצים על "בדקו לי".</p>`; reveal(); return; }
   $("#samples").hidden = true;
-  const btn = $("#go"), label = btn.textContent; btn.disabled = true; btn.textContent = "בודקים…";
+  const btn = $("#go"), label = btn.textContent; btn.disabled = true; btn.textContent = "בודקים…"; btn.setAttribute("aria-busy", "true");
+  const busyTimer = setTimeout(() => { $("#busy").hidden = false; }, 600);
   try { const r = await post("/api/check", {text}); last = r; render(r); loadRecent(); }
   catch (e) { $("#out").innerHTML = NET; reveal(); }
-  finally { btn.disabled = false; btn.textContent = label; }
+  finally { clearTimeout(busyTimer); $("#busy").hidden = true; btn.removeAttribute("aria-busy"); btn.disabled = false; btn.textContent = label; }
 }
 function render(r, out = $("#out"), onAgain = reset, opts = {}){
   const contact = loadContact(), cNum = intlPhone(contact.phone);
@@ -567,7 +600,7 @@ function dedupe(list){
   return out;
 }
 async function loadRecent(){
-  let g; try { g = await get("/api/guardian"); } catch (e) { return; } settings = g.settings;
+  let g; try { g = await get("/api/recent-mine"); } catch (e) { return; }
   $("#recent").hidden = !g.recent.length;
   $("#recent-list").innerHTML = dedupe(g.recent).slice(0,5).map(e => `<li><span class="dot ${e.verdict}"></span><div>${LABEL[e.verdict]}${e.org ? " · " + esc(e.org) : ""}<div class="h">${esc(e.host || "")}</div></div>${e.n > 1 ? `<span class="n">×${e.n}</span>` : ""}<time>${hm(e.ts)}</time></li>`).join("");
 }
@@ -627,7 +660,7 @@ async function loadFamily(){
   const calm = !g.alerts.length ? `<div class="calm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><span>אין כרגע התראות פתוחות. כשמשהו חשוד יגיע, זה יופיע כאן מיד.</span></div>` : "";
   const total = g.counts.dont_click + g.counts.cant_verify + g.counts.matches_official;
   const feed = g.recent.length ? dedupe(g.recent).slice(0,8).map(e => `<li><span class="dot ${e.verdict}"></span><div class="${e.handled ? "done" : ""}">${LABEL[e.verdict]}${e.org ? " · " + esc(e.org) : ""}${e.handled ? " · טופל" : ""}<div class="h">${esc(e.host || "")}</div></div>${e.n > 1 ? `<span class="n">×${e.n}</span>` : ""}<time>${hm(e.ts)}</time></li>`).join("") : `<li style="color:var(--soft)">עוד לא נבדקו הודעות.</li>`;
-  el.innerHTML = `<h2>${esc(who)} – מה קורה</h2><p class="note">תצוגה לדוגמה, עם נתונים מומצאים. חיבור אוטומטי בין שני טלפונים עוד לא קיים. מה שכן קיים: הודעה מוכנה שמי שמוגן/ת שולח/ת בעצמו/ה לבן משפחה, אחרי כל תוצאה (ובהגדרה אפשר לשמור למי).</p>
+  el.innerHTML = `<h2>${esc(who)} – מה קורה <span class="badge-ex">נתוני דוגמה</span></h2><p class="note">תצוגה לדוגמה, עם נתונים מומצאים. חיבור אוטומטי בין שני טלפונים עוד לא קיים. מה שכן קיים: הודעה מוכנה שמי שמוגן/ת שולח/ת בעצמו/ה לבן משפחה, אחרי כל תוצאה (ובהגדרה אפשר לשמור למי).</p>
     ${settings.consented ? "" : `<p class="note">עוד לא הוגדרה הסכמה. עברו ללשונית "הגדרה" כדי להפעיל את השיתוף עם המשפחה.</p>`}
     ${settings.consented ? alerts + calm : ""}
     ${settings.consented ? `<div class="stats"><span><b>${total}</b>הודעות נבדקו</span><span><b>${g.counts.dont_click}</b>סומנו כמסוכנות</span></div>
@@ -680,7 +713,7 @@ function renderSetup(){
   };
 }
 
-howItWorks(); loadRecent(); show("inbox");
+howItWorks(); loadRecent(); show("check");
 </script>
 </body>
 </html>
