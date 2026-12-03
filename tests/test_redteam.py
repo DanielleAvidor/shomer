@@ -1,0 +1,85 @@
+"""Red-team regressions: each case below was a real gap (a missed lookalike, an open-redirect hole, a false alarm) found by attacking the engine.
+
+The expected answers were checked against the Kotlin engine as well (tools/kotlin-parity/gen_inputs.py carries the same messages)."""
+import pytest
+
+from shomer.engine import Engine, Verdict
+
+E = Engine()
+D, C, M = Verdict.DONT_CLICK, Verdict.CANT_VERIFY, Verdict.MATCHES_OFFICIAL
+
+
+def v(text):
+    return E.check(text).verdict
+
+
+# ---- lookalikes that the old brand-token rule missed -------------------------------------------------------------------
+@pytest.mark.parametrize("text", [
+    "היי https://bankleumi.com",                         # the official name under another ending, no organization named in the text
+    "היי https://bankhapoalim.com/login",
+    "היי https://secure.bankleumi.co.il.evil.test",       # the official address used as a decoy prefix
+    "שלום https://btl.co.il",                            # short name of Bituach Leumi
+    "בנק לאומי https://leumi.co.il­.evil.test",     # soft hyphen (a browser drops it)
+])
+def test_official_name_under_another_ending_is_a_lookalike(text):
+    assert v(text) is D
+
+
+# ---- hosts with characters a real address never has ------------------------------------------------------------------
+@pytest.mark.parametrize("text", [
+    "דואר ישראל: https://evil.test;.israelpost.co.il",    # used to count as a subdomain of the official site
+    "דואר ישראל: https://evil&.israelpost.co.il/x",
+])
+def test_odd_characters_in_host_are_never_official(text):
+    assert v(text) is D
+
+
+# ---- open redirects on an official site ----------------------------------------------------------------------------------
+@pytest.mark.parametrize("tail", ["?next=evil.test", "?u=https%253A%252F%252Fevil.test", "?returnUrl=evil.test/x", "#goto=evil.test", "?u=%25252f%25252fevil.test"])
+def test_official_link_that_redirects_elsewhere_cannot_match(tail):
+    assert v("בנק לאומי: https://www.leumi.co.il/x" + tail) is C
+
+
+@pytest.mark.parametrize("tail", ["?next=/he/home", "?returnUrl=%2Fhe%2Fhome", "?utm_source=sms", "?file=report.pdf", "?target=report.pdf"])
+def test_official_link_with_ordinary_query_still_matches(tail):
+    assert v("בנק לאומי: https://www.leumi.co.il/x" + tail) is M
+
+
+# ---- false positives: sentences and file names that look like addresses ------------------------------------------------
+@pytest.mark.parametrize("text", ["Hi, call me at 5.Then we'll go.", "Mr.Smith arrived", "שלחתי את index.html ואת style.css", "תבדוק את notes.md ו-main.py"])
+def test_sentences_and_file_names_are_not_links(text):
+    assert E.extract_urls(text) == []
+    assert not E.check(text).applicable
+
+
+def test_file_like_names_that_are_real_addresses_stay_links():
+    assert E.extract_urls("notes.md/login") == ["notes.md/login"]
+    assert E.check("שלום leumi-secure.md").verdict is D     # imitates a known brand
+    assert E.extract_urls("בדקו 123.shop/pay") == ["123.shop/pay"]  # a risky ending is never skipped
+
+
+@pytest.mark.parametrize("text", [
+    "מחר אני בביטוח לאומי לסדר ניירת",        # "בביט" inside "בביטוח" is not Bit
+    "אני בבנק לאומי עכשיו, יש תור ענק",         # "I am at the bank" is not a bank employee calling
+    "מתנה ליום הולדת: שובר לספא, תשלום בביט",
+    "שלח לי בביט 50 שקל על הקפה",
+    "שלח לי קוד מקור של הפרויקט",
+    "שלח לי את הקוד של הדלת",
+    "Send me the code for the project",
+])
+def test_everyday_messages_are_not_scams(text):
+    r = E.check(text)
+    assert r.verdict is not D, r.reasons_he
+
+
+# ---- scams that must still be caught after the false-positive fixes ----------------------------------------------------
+@pytest.mark.parametrize("text", [
+    "הבנק: כאן נציג מחלקת הונאות, ראינו העברה חשודה. אנא אל תנתקו ומסרו קוד שקיבלתם",
+    "שלום, כאן דני מהבנק. יש ניסיון חדירה לחשבון שלך, שלח לי את הקוד שקיבלת בהודעה",
+    "בנק הפועלים: זוהתה פעילות חריגה בחשבונך. התקשרו 03-5551234",
+    "אמא החלפתי מספר, אפשר להעביר לי כסף בביט? אני אסביר אחר כך",
+    "זכית בהגרלה! מתנה ממתינה לך, שלמו 9 ש\"ח דמי משלוח",
+    "אני מהבנק, חשבונך ייחסם. מסרי קוד שקיבלת",
+])
+def test_scams_still_caught(text):
+    assert v(text) is D

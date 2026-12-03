@@ -82,8 +82,14 @@ class ShomerEngine(directoryJson: String) {
         val out = mutableListOf<String>()
         for (m in URL_RE.findAll(text)) {
             val u = m.value.trimEnd(*TRAILING)
-            if (u.isNotEmpty() && !Regex("^(?:https?://|www\\.)", RegexOption.IGNORE_CASE).containsMatchIn(u) &&
-                u.split('/', '?', '#')[0].substringAfterLast('.').lowercase() in FILE_EXT) continue // "report.pdf" is a file name, not an address
+            if (u.isNotEmpty() && !Regex("^(?:https?://|www\\.)", RegexOption.IGNORE_CASE).containsMatchIn(u)) {
+                val head = u.split('/', '?', '#')[0]
+                val ext = head.substringAfterLast('.').lowercase()
+                val labels = head.lowercase().split('.')
+                if (ext in FILE_EXT) continue // "report.pdf" is a file name, not an address
+                if (ext in FILE_EXT_AMBIGUOUS && head == u && lookalikeOf(head.lowercase()) == null) continue // "notes.md"
+                if (labels.size == 2 && (labels[0].all { it in '0'..'9' } || labels[0] in HONORIFIC) && ext !in badTlds && ext !in COMMON_TLD) continue // "at 5.Then we go", "Mr.Smith"
+            }
             if (u.isNotEmpty() && u !in out) out.add(u)
         }
         return out
@@ -107,8 +113,10 @@ class ShomerEngine(directoryJson: String) {
     private fun lookalikeOf(host: String): Org? {
         orgs.firstOrNull { o -> tokenHit(host, o.brandTokens) }?.let { return it }
         val core = registrable(host).substringBefore('.')
+        val labels = host.split('.').toSet()
         for (o in orgs) for (d in o.domains) {
             val oc = registrable(d).substringBefore('.')
+            if (oc.length >= 6 && oc in labels) return o // "bankleumi.com", "bankleumi.co.il.evil.test"
             if (oc.length >= 6 && core != oc && levenshtein(core, oc) <= 2) return o
         }
         return null
@@ -123,6 +131,8 @@ class ShomerEngine(directoryJson: String) {
         if (host.isEmpty()) return LinkReport(url, host, Verdict.CANT_VERIFY, listOf("לא הצלחנו לקרוא את כתובת הקישור"))
         if (Regex("[\\u0000-\\u0020%]").containsMatchIn(host))
             return LinkReport(url, host, Verdict.DONT_CLICK, listOf("בכתובת יש תווים מוסווים שמסתירים לאן הקישור באמת פותח"))
+        if (host.all { it.code < 128 } && Regex("[^a-z0-9._:\\-\\[\\]]").containsMatchIn(host))
+            return LinkReport(url, host, Verdict.DONT_CLICK, listOf("בכתובת יש תווים מוסווים שמסתירים לאן הקישור באמת פותח"))
         if (userinfo) reasons.add("הקישור משתמש בטריק של הסימן @ כדי להסוות לאן הוא באמת פותח")
         if (IP_RE.matches(host) || ':' in host) return LinkReport(url, host, Verdict.DONT_CLICK, reasons + "הקישור פותח למספר ולא לכתובת אתר רגילה")
         if (host in neutral)
@@ -130,7 +140,7 @@ class ShomerEngine(directoryJson: String) {
         val match = officialMatch(host)
         if (match != null && !userinfo) {
             val (official, matched) = match
-            if (REDIRECT_TAIL.containsMatchIn(parseTail(url)))
+            if (redirects(parseTail(url)))
                 return LinkReport(url, host, Verdict.CANT_VERIFY, listOf("הכתובת היא של ${official.nameHe}, אבל היא כוללת הפניה לכתובת אחרת, ולא ראינו לאן היא מובילה"), official.id)
             val prefixes = official.restrictedPaths[matched]
             if (!prefixes.isNullOrEmpty() && prefixes.none { parsePath(url).startsWith(it) })
@@ -187,7 +197,7 @@ class ShomerEngine(directoryJson: String) {
         val pressure = sigs.filter { it.kind == "pressure" }.map { it.id }.toSet()
         val phone = PHONE_RE.containsMatchIn(text)
         var score = sigs.sumOf { it.weight } + if (phone && claimed.isNotEmpty()) 1 else 0
-        if ("family" in ids && ids.none { it in setOf("family_intro", "urgency", "threat") }) score -= 1 // a request alone is not enough
+        if ("family" in ids && ids.none { it in setOf("family_intro", "urgency", "threat") }) score -= 1 + (if ("payment" in ids) 1 else 0) // a request alone is not enough
         val applicable = urls.isNotEmpty() || claimed.isNotEmpty() || score >= 3
         var verdict = when {
             reports.any { it.verdict == Verdict.DONT_CLICK } -> Verdict.DONT_CLICK
@@ -285,7 +295,11 @@ class ShomerEngine(directoryJson: String) {
             """|(?<![\w*])\*\d{3,5}(?![\d*])""" +
             """|(?<!\d)1[-\s]?(?:700|800|801|900)[-\s]?\d{3}[-\s]?\d{3}(?!\d)""", ignoreCase = false)
         private val INVISIBLE = Regex("[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
-        private val FILE_EXT = setOf("pdf", "js", "jpg", "jpeg", "png", "gif", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "mp3", "mp4", "java", "json", "xml", "css", "svg", "heic")
+        private val FILE_EXT = setOf("pdf", "js", "jpg", "jpeg", "png", "gif", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "mp3", "mp4", "java", "json", "xml", "css", "svg", "heic", "html", "htm", "yml", "yaml", "log", "rtf", "odt", "ods")
+        // Real country domains that are also common file extensions: a bare "notes.md" is a file unless it has a path or imitates a known brand.
+        private val FILE_EXT_AMBIGUOUS = setOf("md", "py", "sh", "kt", "rs", "zip")
+        private val HONORIFIC = setOf("mr", "mrs", "ms", "dr", "prof", "st", "vs", "no", "etc")
+        private val COMMON_TLD = setOf("com", "net", "org", "il", "info", "co", "io", "me")
         private val NOT_CODE = setOf("credentials", "family", "payment", "install", "prize", "threat")
         private val CODE_NUM = unicodeRegex("""(?:קוד|סיסמ)[^.\n]{0,25}\d{4,8}|\d{4,8}[^.\n]{0,20}(?:קוד|סיסמ)""", ignoreCase = false)
         private val CODE_WARN = unicodeRegex("""אל (?:ת)?(?:מסור|שתף|שלח|גל|ספר|תגיד)|לעולם|לא (?:מבקש|נבקש)""", ignoreCase = false)
@@ -310,6 +324,26 @@ class ShomerEngine(directoryJson: String) {
         private val CONTROL = Regex("[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]")
         const val MAX_CHARS = 20000 // longer messages are cut for analysis and never reach "matches official"
         private val REDIRECT_TAIL = Regex("(?:https?:)?//|https?%3a|%2f%2f|%5c%5c", RegexOption.IGNORE_CASE)
+        // "?next=evil.test": a parameter that names a destination and holds a bare address
+        private val REDIRECT_PARAM = Regex("[?&;#][a-z0-9_.-]*(?:url|uri|redirect|redir|next|return|goto|dest|target|link|continue|forward)[a-z0-9_.-]*=([a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.([a-z]{2,24}))(?=[/?&#;]|$)", RegexOption.IGNORE_CASE)
+
+        /** Percent-decode up to three times, so that %253A%252F%252F (double encoding) is seen as ://. */
+        private fun unquoteDeep(input: String): String {
+            var s = input
+            repeat(3) {
+                val t = Regex("%([0-9a-fA-F]{2})").replace(s) { m -> m.groupValues[1].toInt(16).toChar().toString() }
+                if (t == s) return s
+                s = t
+            }
+            return s
+        }
+
+        private fun redirects(tail: String): Boolean {
+            val d = unquoteDeep(tail)
+            if (REDIRECT_TAIL.containsMatchIn(tail) || REDIRECT_TAIL.containsMatchIn(d)) return true
+            val m = REDIRECT_PARAM.find(d) ?: return false
+            return m.groupValues[2].lowercase() !in FILE_EXT
+        }
         private val IP_RE = Regex("""^\d{1,3}(\.\d{1,3}){3}$""")
         private val TRAILING = charArrayOf('.', ',', ';', ':', '!', '?', ')', ']', '}', '״', '"', '\'')
         private val SECOND_LEVEL = setOf("co.il", "org.il", "gov.il", "muni.il", "ac.il", "net.il", "k12.il")

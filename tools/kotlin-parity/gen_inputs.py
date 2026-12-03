@@ -17,6 +17,16 @@ texts += ["בנק לאומי https://leumi.co.il/redirect?url=https://evil.test"
           "לאתר evil.com. חשבונך ייחסם", "דואר ישראל: שלמו 9.90 ש\"ח https://israelpost.co.il/pay", "דואר ישראל: זכיתם בשובר https://israelpost.co.il/win",
           "בנק לאומי https://israelpost.co.il＠evil.top", "החבילה שלך ממתינה https://evil.xyz/pay שלמו", "שלום " * 5000 + "דואר ישראל https://israelpost.co.il/track",
           "0501" * 6000, "דואר ישראל שלמו " + "x" * 30000, "https://israelpost.co\u2026", "a\x00b https://evil.top", "𝐋𝐞𝐮𝐦𝐢 בנק https://evil.test"]
+# Red-team round (tests/test_redteam.py): lookalikes by official name, odd host characters, hidden redirects, false-positive guards.
+texts += ["היי https://bankleumi.com", "היי https://bankhapoalim.com/login", "היי https://secure.bankleumi.co.il.evil.test", "שלום https://btl.co.il",
+          "דואר ישראל: https://evil.test;.israelpost.co.il", "דואר ישראל: https://evil&.israelpost.co.il/x",
+          "בנק לאומי: https://www.leumi.co.il/x?next=evil.test", "בנק לאומי: https://www.leumi.co.il/x?u=https%253A%252F%252Fevil.test",
+          "בנק לאומי: https://www.leumi.co.il/x?next=/he/home", "בנק לאומי: https://www.leumi.co.il/x?file=report.pdf",
+          "Hi, call me at 5.Then we'll go.", "Mr.Smith arrived", "שלחתי את index.html ואת style.css", "תבדוק את notes.md ו-main.py", "notes.md/login", "שלום leumi-secure.md", "בדקו 123.shop/pay",
+          "מחר אני בביטוח לאומי לסדר ניירת", "אני בבנק לאומי עכשיו, יש תור ענק", "מתנה ליום הולדת: שובר לספא, תשלום בביט", "שלח לי בביט 50 שקל על הקפה",
+          "שלח לי קוד מקור של הפרויקט", "שלח לי את הקוד של הדלת", "Send me the code for the project",
+          "הבנק: כאן נציג מחלקת הונאות, ראינו העברה חשודה. אנא אל תנתקו ומסרו קוד שקיבלתם", "בנק הפועלים: זוהתה פעילות חריגה בחשבונך. התקשרו 03-5551234",
+          "זכית בהגרלה! מתנה ממתינה לך, שלמו 9 ש\"ח דמי משלוח", "אני מהבנק, חשבונך ייחסם. מסרי קוד שקיבלת"]
 random.seed(11)
 frags = ["https://", "hxxps://", "www.", "israelpost.co.il", "evil.top", "pay-now.top", "@", "[.]", "\\", "בנק לאומי", "דואר ישראל", "בנק הפועלים", "כביש 6", "050-1234567",
          "*5424", "קוד 123456", "urgent", "דחוף", "שלמו תוך 24 שעות", "אל תגידו לאף אחד", "סיסמה", "פרטי אשראי", "bit.ly/x", "gov.il/he/x", "leumi.co.il", "iec.co.il",

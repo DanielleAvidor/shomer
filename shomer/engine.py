@@ -36,7 +36,11 @@ _PHONE_RE = re.compile(
 )
 _CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _INVISIBLE = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
-_FILE_EXT = {"pdf", "js", "jpg", "jpeg", "png", "gif", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "mp3", "mp4", "java", "json", "xml", "css", "svg", "heic"}
+_FILE_EXT = {"pdf", "js", "jpg", "jpeg", "png", "gif", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "mp3", "mp4", "java", "json", "xml", "css", "svg", "heic", "html", "htm", "yml", "yaml", "log", "rtf", "odt", "ods"}
+# Real country domains that are also common file extensions: a bare "notes.md" is a file unless it has a path or imitates a known brand.
+_FILE_EXT_AMBIGUOUS = {"md", "py", "sh", "kt", "rs", "zip"}
+_HONORIFIC = {"mr", "mrs", "ms", "dr", "prof", "st", "vs", "no", "etc"}
+_COMMON_TLD = {"com", "net", "org", "il", "info", "co", "io", "me"}
 
 
 def _pre(text: str) -> str:
@@ -184,6 +188,26 @@ def parse_tail(url: str) -> str:
 
 
 _REDIRECT_TAIL = re.compile(r"(?:https?:)?//|https?%3a|%2f%2f|%5c%5c", re.I)
+# "?next=evil.test": a parameter that names a destination and holds a bare address
+_REDIRECT_PARAM = re.compile(r"[?&;#][a-z0-9_.-]*(?:url|uri|redirect|redir|next|return|goto|dest|target|link|continue|forward)[a-z0-9_.-]*=([a-z0-9-]+(?:\.[a-z0-9-]+)*\.([a-z]{2,24}))(?=[/?&#;]|$)", re.I)
+
+
+def _unquote_deep(s: str) -> str:
+    """Percent-decode up to three times, so that %253A%252F%252F (double encoding) is seen as ://."""
+    for _ in range(3):
+        t = re.sub(r"%([0-9a-fA-F]{2})", lambda m: chr(int(m.group(1), 16)), s)
+        if t == s:
+            break
+        s = t
+    return s
+
+
+def _redirects(tail: str) -> bool:
+    d = _unquote_deep(tail)
+    if _REDIRECT_TAIL.search(tail) or _REDIRECT_TAIL.search(d):
+        return True
+    m = _REDIRECT_PARAM.search(d)
+    return bool(m) and m.group(2).lower() not in _FILE_EXT
 
 
 def _token_hit(host: str, tokens: list) -> bool:
@@ -240,8 +264,16 @@ class Engine:
         urls = []
         for m in _URL_RE.finditer(text):
             u = m.group(0).rstrip(_TRAILING)
-            if u and not re.match(r"(?:https?://|www\.)", u, re.I) and re.split(r"[/?#]", u)[0].rsplit(".", 1)[-1].lower() in _FILE_EXT:
-                continue  # "report.pdf" is a file name, not an address
+            if u and not re.match(r"(?:https?://|www\.)", u, re.I):
+                head = re.split(r"[/?#]", u)[0]
+                ext = head.rsplit(".", 1)[-1].lower()
+                labels = head.lower().split(".")
+                if ext in _FILE_EXT:
+                    continue  # "report.pdf" is a file name, not an address
+                if ext in _FILE_EXT_AMBIGUOUS and head == u and not self._lookalike_of(head.lower()):
+                    continue  # "notes.md": a file name unless it imitates a known organization
+                if len(labels) == 2 and (labels[0].isdigit() or labels[0] in _HONORIFIC) and ext not in self.bad_tlds and ext not in _COMMON_TLD:
+                    continue  # "at 5.Then we go", "Mr.Smith": a sentence with a missing space, not an address
             if u and u not in urls:
                 urls.append(u)
         return urls
@@ -270,9 +302,12 @@ class Engine:
             if _token_hit(host, o.brand_tokens):
                 return o
         core = registrable(host).split(".")[0]
+        labels = set(host.split("."))
         for o in self.orgs:
             for d in o.domains:
                 official_core = registrable(d).split(".")[0]
+                if len(official_core) >= 6 and official_core in labels:
+                    return o  # "bankleumi.com", "bankleumi.co.il.evil.test": the official name under another ending or as a decoy prefix
                 if len(official_core) >= 6 and core != official_core and _levenshtein(core, official_core) <= 2:
                     return o
         return None
@@ -299,6 +334,8 @@ class Engine:
             return LinkReport(url, host, Verdict.CANT_VERIFY, ["לא הצלחנו לקרוא את כתובת הקישור"])
         if re.search(r"[\x00-\x20%]", host):
             return LinkReport(url, host, Verdict.DONT_CLICK, ["בכתובת יש תווים מוסווים שמסתירים לאן הקישור באמת פותח"])
+        if host.isascii() and re.search(r"[^a-z0-9._:\-\[\]]", host):
+            return LinkReport(url, host, Verdict.DONT_CLICK, ["בכתובת יש תווים מוסווים שמסתירים לאן הקישור באמת פותח"])
         if userinfo:
             reasons.append("הקישור משתמש בטריק של הסימן @ כדי להסוות לאן הוא באמת פותח")
         if _IP_RE.match(host) or ":" in host:
@@ -307,7 +344,7 @@ class Engine:
             return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + ["זה קישור לחנות אפליקציות ולא לאתר של השולח, ולכן לא בדקנו אותו"])
         official, matched = self._official_match(host)
         if official and not userinfo:
-            if _REDIRECT_TAIL.search(parse_tail(url)):
+            if _redirects(parse_tail(url)):
                 return LinkReport(url, host, Verdict.CANT_VERIFY,
                                   [f"הכתובת היא של {official.name_he}, אבל היא כוללת הפניה לכתובת אחרת, ולא ראינו לאן היא מובילה"], official.id)
             prefixes = official.restricted_paths.get(matched)
@@ -381,7 +418,7 @@ class Engine:
         bad_tld = any(r.host.rsplit('.', 1)[-1] in self.bad_tlds for r in reports if r.host)
         score = sum(g["weight"] for g in sigs) + (1 if phone and claimed else 0)
         if "family" in sig_ids and not ({"family_intro", "urgency", "threat"} & sig_ids):
-            score -= 1  # "can you send 50 shekels for the coffee" needs more than the request itself
+            score -= 1 + ("payment" in sig_ids)  # "can you send 50 shekels for the coffee" needs more than the request itself (and "בביט" is the same request, not a second signal)
         applicable = bool(urls or claimed or score >= 3)
         official_url = claimed[0].official_url if claimed else None
         names = ", ".join(o.name_he for o in claimed)
