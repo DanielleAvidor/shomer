@@ -24,10 +24,10 @@
   },
   {
     "id": "s2",
-    "verdict": "cant_verify",
+    "verdict": "dont_click",
     "applicable": true,
     "alert": true,
-    "certain": false,
+    "certain": true,
     "signals": [
       "threat"
     ],
@@ -37,14 +37,14 @@
     "links": [
       {
         "url": "http://bit.ly/fake-bank",
-        "verdict": "cant_verify",
+        "verdict": "dont_click",
         "reasons": [
-          "זה קישור קצר, ואי אפשר לראות לאן הוא באמת מוביל"
+          "ההודעה מציגה את עצמה כבנק הפועלים, אבל הקישור קצר ומסתיר לאן הוא מוביל"
         ]
       }
     ],
     "reasons_he": [
-      "זה קישור קצר, ואי אפשר לראות לאן הוא באמת מוביל",
+      "ההודעה מציגה את עצמה כבנק הפועלים, אבל הקישור קצר ומסתיר לאן הוא מוביל",
       "ההודעה מאיימת על חסימה, קנס או עיקול"
     ]
   },

@@ -463,7 +463,9 @@
     "tiny.cc",
     "tinyurl.com",
     "tr.ee",
-    "v.gd"
+    "v.gd",
+    "did.li",
+    "qrcd.org"
   ],
   "suspicious_tlds": [
     "top",

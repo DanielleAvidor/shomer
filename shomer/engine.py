@@ -392,6 +392,8 @@ class Engine:
                 if any(host == d or host.endswith("." + d) for d in o.unconfirmed_domains):
                     return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + [f"הכתובת נראית קשורה ל{o.name_he}, אבל עוד לא אימתנו אותה"], o.id)
         if host in self.shorteners or registrable(host) in self.shorteners:
+            if claimed:  # speaks as an organization yet hides where the link goes: not how a real sender behaves
+                return LinkReport(url, host, Verdict.DONT_CLICK, reasons + ["ההודעה מציגה את עצמה כ" + ", ".join(o.name_he for o in claimed) + ", אבל הקישור קצר ומסתיר לאן הוא מוביל"])
             return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + ["זה קישור קצר, ואי אפשר לראות לאן הוא באמת מוביל"])
         if registrable(host) in self.common and not userinfo and not self._lookalike_of(host):
             return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + ["זה קישור לאתר מוכר, לא לאתר של הגוף שהוזכר בהודעה, ולכן לא בדקנו אותו"])
@@ -474,6 +476,11 @@ class Engine:
         # An unverifiable link plus a pushy message is treated as a scam.
         if verdict is Verdict.CANT_VERIFY and urls and (score >= 3 or (score >= 2 and bad_tld)) and not downgraded:
             verdict = Verdict.DONT_CLICK
+        # A request to pay behind a link whose destination is hidden (a short link) is the classic customs-fee scam.
+        if (verdict is Verdict.CANT_VERIFY and "payment" in sig_ids and not downgraded
+                and any(r.host and (r.host in self.shorteners or registrable(r.host) in self.shorteners) for r in reports)):
+            verdict = Verdict.DONT_CLICK
+            reasons.append("ההודעה מבקשת תשלום דרך קישור קצר שמסתיר לאן הוא מוביל")
         # No link at all: judge by what the message asks for.
         if not urls:
             if score >= 3:

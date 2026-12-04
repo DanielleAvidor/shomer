@@ -176,8 +176,11 @@ class ShomerEngine(directoryJson: String) {
         }
         if (!userinfo) for (o in orgs) if (o.unconfirmedDomains.any { host == it || host.endsWith(".$it") })
             return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + "הכתובת נראית קשורה ל${o.nameHe}, אבל עוד לא אימתנו אותה", o.id)
-        if (host in shorteners || registrable(host) in shorteners)
+        if (host in shorteners || registrable(host) in shorteners) {
+            if (claimed.isNotEmpty()) // speaks as an organization yet hides where the link goes: not how a real sender behaves
+                return LinkReport(url, host, Verdict.DONT_CLICK, reasons + ("ההודעה מציגה את עצמה כ" + claimed.joinToString(", ") { it.nameHe } + ", אבל הקישור קצר ומסתיר לאן הוא מוביל"))
             return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + "זה קישור קצר, ואי אפשר לראות לאן הוא באמת מוביל")
+        }
         if (registrable(host) in common && !userinfo && lookalikeOf(host) == null)
             return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + "זה קישור לאתר מוכר, לא לאתר של הגוף שהוזכר בהודעה, ולכן לא בדקנו אותו")
         val look = lookalikeOf(host)
@@ -244,6 +247,12 @@ class ShomerEngine(directoryJson: String) {
         }
         // An unverifiable link plus a pushy message is treated as a scam.
         if (verdict == Verdict.CANT_VERIFY && urls.isNotEmpty() && (score >= 3 || (score >= 2 && badTld)) && !downgraded) verdict = Verdict.DONT_CLICK
+        // A request to pay behind a link whose destination is hidden (a short link) is the classic customs-fee scam.
+        if (verdict == Verdict.CANT_VERIFY && "payment" in ids && !downgraded &&
+            reports.any { it.host.isNotEmpty() && (it.host in shorteners || registrable(it.host) in shorteners) }) {
+            verdict = Verdict.DONT_CLICK
+            reasons.add("ההודעה מבקשת תשלום דרך קישור קצר שמסתיר לאן הוא מוביל")
+        }
         // No link at all: judge by what the message asks for.
         if (urls.isEmpty()) {
             if (score >= 3) verdict = Verdict.DONT_CLICK
