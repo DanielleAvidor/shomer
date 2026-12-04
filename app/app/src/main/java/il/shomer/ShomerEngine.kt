@@ -37,6 +37,8 @@ data class CheckResult(
 /** A content signal: what the message asks for (pressure, threats, secrets, prizes, money, family impersonation). */
 data class Signal(val id: String, val kind: String, val weight: Int, val rx: Regex, val he: String)
 
+private val MENTION_RE = Regex("(כתבה|כתבות|מאמר|ראית|ראיתם|שמעת|שמעתם|חדשות|דיווחו|כתבו|סיפור על|קראת|קראתם)")
+
 class ShomerEngine(directoryJson: String) {
     private val orgs: List<Org>
     private val shorteners: Set<String>
@@ -100,6 +102,23 @@ class ShomerEngine(directoryJson: String) {
         // Look for organization names only outside links: a link must not vouch for itself.
         val low = URL_RE.replace(text, " ").lowercase()
         return aliasPatterns.filter { (_, pats) -> pats.any { it.containsMatchIn(low) } }.map { it.first }
+    }
+
+    /** True when the message speaks AS the organization (named first, or pressing for action), not merely ABOUT it. */
+    private fun presentsAsSender(rawText: String, claimed: List<Org>, sigIds: Set<String>): Boolean {
+        if (claimed.isEmpty()) return false
+        if (sigIds.any { it in setOf("urgency", "threat", "credentials", "prize", "payment", "staff", "install") }) return true
+        val low = URL_RE.replace(normalize(rawText), " ").lowercase().trim { it.isWhitespace() }
+        val after = Regex("""^\s*[:\-–,]""")
+        for ((o, pats) in aliasPatterns) {
+            if (o !in claimed) continue
+            for (p in pats) {
+                val m = p.find(low) ?: continue
+                if (m.range.first <= 8 || after.containsMatchIn(low.substring(m.range.last + 1, minOf(low.length, m.range.last + 4)))) return true
+            }
+        }
+        // Safer default for the person: only an explicit "talking about it" marker turns this into a mention.
+        return !MENTION_RE.containsMatchIn(low)
     }
 
     /** Longest official domain that host equals or is a subdomain of. */
@@ -187,7 +206,9 @@ class ShomerEngine(directoryJson: String) {
         val claimed = claimedOrgs(text)
         val leftover = URL_RE.replace(text, " ").trim(' ', '\n', '\t', '.', ',', ':', ';', '-')
         val linkOnly = urls.isNotEmpty() && leftover.length <= 3
-        val reports = urls.map { analyzeLink(it, claimed, linkOnly) }.toMutableList()
+        val sigIds0 = signals.filter { it.rx.containsMatchIn(URL_RE.replace(normalize(text), " ").lowercase()) }.map { it.id }.toSet()
+        val linkClaimed = if (presentsAsSender(text, claimed, sigIds0)) claimed else emptyList()
+        val reports = urls.map { analyzeLink(it, linkClaimed, linkOnly) }.toMutableList()
         for (h in hidden) // invisible characters inside an address: prepare() removed them, but a real address never has them
             reports.add(LinkReport(h, parseHost(INVISIBLE.replace(h, "")).first, Verdict.DONT_CLICK, listOf("בכתובת יש תווים בלתי נראים שמסתירים לאן הקישור באמת פותח")))
         val body = URL_RE.replace(normalize(text), " ").lowercase()

@@ -83,3 +83,18 @@ def test_everyday_messages_are_not_scams(text):
 ])
 def test_scams_still_caught(text):
     assert v(text) is D
+
+
+def test_mention_of_org_with_unrelated_link_is_not_dont_click():
+    from shomer.engine import Engine
+    e = Engine()
+    r = e.check("ראית את הכתבה על דואר ישראל? https://www.israelhayom.co.il/article/12345")
+    assert r.verdict.value == "cant_verify"
+
+
+def test_message_speaking_as_org_with_other_link_is_still_dont_click():
+    from shomer.engine import Engine
+    e = Engine()
+    for t in ("דואר ישראל: החבילה שלך נעצרה https://example-parcel.xyz/a",
+              "החבילה שלך מחכה, שלם דמי טיפול עכשיו לדואר ישראל https://example-parcel.xyz/a"):
+        assert e.check(t).verdict.value == "dont_click", t

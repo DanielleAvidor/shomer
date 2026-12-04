@@ -247,6 +247,9 @@ def normalize(text: str) -> str:
     return _SPREAD.sub(lambda m: m.group(0).replace(" ", ""), text)
 
 
+_MENTION_RE = re.compile(r"(כתבה|כתבות|מאמר|ראית|ראיתם|שמעת|שמעתם|חדשות|דיווחו|כתבו|סיפור על|קראת|קראתם)")
+
+
 class Engine:
     def __init__(self, directory_path: Path | str = DATA):
         raw = json.loads(Path(directory_path).read_text(encoding="utf-8"))
@@ -283,6 +286,25 @@ class Engine:
         # Look for organization names only outside links: a link must not vouch for itself.
         low = _URL_RE.sub(" ", text).lower()
         return [o for o, pats in self._alias_res if any(p.search(low) for p in pats)]
+
+    def _presents_as_sender(self, text: str, claimed: list, sig_ids: set) -> bool:
+        """True when the message speaks AS the organization (named first, or pressing for action),
+        not merely ABOUT it ("did you see the article about Israel Post?"). A mention alone must not
+        turn an unrelated link into 'Don't click'; a mention with pressure or a request still does."""
+        if not claimed:
+            return False
+        if sig_ids & {"urgency", "threat", "credentials", "prize", "payment", "staff", "install"}:
+            return True
+        low = _URL_RE.sub(" ", normalize(text)).lower().strip()
+        for o, pats in self._alias_res:
+            if o not in claimed:
+                continue
+            for p in pats:
+                m = p.search(low)
+                if m and (m.start() <= 8 or re.match(r"\s*[:\-–,]", low[m.end():m.end() + 3])):
+                    return True
+        # Safer default for the person: only an explicit "talking about it" marker turns this into a mention.
+        return not _MENTION_RE.search(low)
 
     # ---- per-link analysis ------------------------------------------------
     def _official_match(self, host: str):
@@ -408,7 +430,9 @@ class Engine:
         claimed = self.claimed_orgs(text)
         leftover = _URL_RE.sub(" ", text).strip(" \n\t.,:;-")
         link_only = bool(urls) and len(leftover) <= 3
-        reports = [self.analyze_link(u, claimed, link_only) for u in urls]
+        sigs0 = self.content_signals(text)
+        link_claimed = claimed if self._presents_as_sender(text, claimed, {g["id"] for g in sigs0}) else []
+        reports = [self.analyze_link(u, link_claimed, link_only) for u in urls]
         for h in hidden:  # invisible characters inside an address: prepare() removed them, but a real address never has them
             reports.append(LinkReport(h, parse_host(_INVISIBLE.sub("", h))[0], Verdict.DONT_CLICK, ["בכתובת יש תווים בלתי נראים שמסתירים לאן הקישור באמת פותח"]))
         sigs = self.content_signals(text)

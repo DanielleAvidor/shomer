@@ -18,7 +18,7 @@ texts += ["בנק לאומי https://leumi.co.il/redirect?url=https://evil.test"
           "בנק לאומי https://israelpost.co.il＠evil.top", "החבילה שלך ממתינה https://evil.xyz/pay שלמו", "שלום " * 5000 + "דואר ישראל https://israelpost.co.il/track",
           "0501" * 6000, "דואר ישראל שלמו " + "x" * 30000, "https://israelpost.co\u2026", "a\x00b https://evil.top", "𝐋𝐞𝐮𝐦𝐢 בנק https://evil.test"]
 # Red-team round (tests/test_redteam.py): lookalikes by official name, odd host characters, hidden redirects, false-positive guards.
-texts += ["היי https://bankleumi.com", "היי https://bankhapoalim.com/login", "היי https://secure.bankleumi.co.il.evil.test", "שלום https://btl.co.il",
+texts += ["ראית את הכתבה על דואר ישראל? https://www.israelhayom.co.il/article/12345", "החבילה שלך מחכה, שלם דמי טיפול עכשיו לדואר ישראל https://example-parcel.xyz/a", "שמעת על בנק לאומי? https://example.xyz/n", "היי https://bankleumi.com", "היי https://bankhapoalim.com/login", "היי https://secure.bankleumi.co.il.evil.test", "שלום https://btl.co.il",
           "דואר ישראל: https://evil.test;.israelpost.co.il", "דואר ישראל: https://evil&.israelpost.co.il/x",
           "בנק לאומי: https://www.leumi.co.il/x?next=evil.test", "בנק לאומי: https://www.leumi.co.il/x?u=https%253A%252F%252Fevil.test",
           "בנק לאומי: https://www.leumi.co.il/x?next=/he/home", "בנק לאומי: https://www.leumi.co.il/x?file=report.pdf",
