@@ -33,6 +33,7 @@ frags = ["https://", "hxxps://", "www.", "israelpost.co.il", "evil.top", "pay-no
          "clalit.co.il/a", "report.pdf", "ynet.co.il", "‎", " ", "hello", "היי", "מה קורה", "?", "."]
 for _ in range(400):
     texts.append(" ".join(random.choice(frags) for _ in range(random.randint(1, 9))))
+texts += ["חוב 79.74₪ מכביש 6. להסדרה לפני עיקול והליך משפטי: did.li/kvish6cars", "כביש 6 – התראה אחרונה\nקיים חוב שטרם שולם.\nיש להסדירו בהקדם.\nלתשלום: https://qrcd.org/A78j", "שלום, יש חבילה שהגיעה לארץ וצריך לשלם 14.35₪ עבור שחרור ממכס מספר מעקב: CN801486IL לתשלום דרך הקישור הזה: https://onlineprocessing.org תודה, דואר ישראל"]
 open(f"{work}/in.jsonl", "w", encoding="utf-8").write("\n".join(json.dumps(t, ensure_ascii=False) for t in texts) + "\n")
 with open(f"{work}/py.jsonl", "w", encoding="utf-8") as f:
     for t in texts:

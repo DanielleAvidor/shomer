@@ -98,3 +98,21 @@ def test_message_speaking_as_org_with_other_link_is_still_dont_click():
     for t in ("דואר ישראל: החבילה שלך נעצרה https://example-parcel.xyz/a",
               "החבילה שלך מחכה, שלם דמי טיפול עכשיו לדואר ישראל https://example-parcel.xyz/a"):
         assert e.check(t).verdict.value == "dont_click", t
+
+
+# Real scam SMS received by the author (Dec 2025 screenshots; sender numbers removed, text kept).
+REAL_SCAMS = [
+    "שלום\nאם לא תבוצע הסדרת חובך באופן מיידי\nניאלץ להעביר את התיק להליכי גבייה משפטיים מורחבים, לרבות עיקולים והגבלות\nלתשלום מיידי לחץ כאן : https://did.li/Kvish6-p532\nתודה\nכביש 6",
+    "חוב 79.74₪ מכביש 6. להסדרה לפני עיקול והליך משפטי: did.li/kvish6cars",
+    "שלום\nאם לא תבוצע הסדרת חובך באופן מיידי\nניאלץ להעביר את התיק להליכי גבייה משפטיים מורחבים, לרבות עיקולים והגבלות\nלתשלום מיידי לחץ כאן : https://kvish6-in.com\nתודה",
+    "כביש 6 – התראה אחרונה\nקיים חוב שטרם שולם.\nיש להסדירו בהקדם.\nלתשלום: https://qrcd.org/A78j",
+    "חוב 219.48₪ מכביש 6. להסדרה לפני עיקול והליך משפטי: did.li/idkvish6",
+    "שלום, יש חבילה שהגיעה לארץ וצריך לשלם 14.35₪ עבור שחרור ממכס מספר מעקב: CN801486IL לתשלום דרך הקישור הזה: https://onlineprocessing.org תודה, דואר ישראל",
+]
+
+
+def test_real_scams_get_dont_click():
+    from shomer.engine import Engine
+    e = Engine()
+    for t in REAL_SCAMS:
+        assert e.check(t).verdict.value == "dont_click", t[:40]
