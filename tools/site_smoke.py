@@ -70,6 +70,26 @@ with sync_playwright() as p:
         try:
             if urllib.request.urlopen(url + "og.png", timeout=10).status != 200: failed.append(("og.png not served", "", ""))
         except Exception as e: failed.append(("og.png not served", str(e)[:80], ""))
+    # The page can be installed and used offline, and a message shared into it is checked and then removed from the address.
+    import json, urllib.request
+    if url.startswith("http://127"):
+        man = json.loads(urllib.request.urlopen(url + "manifest.webmanifest", timeout=10).read())
+        if not (man.get("share_target") and man.get("display") == "standalone" and len(man.get("icons", [])) >= 2): failed.append(("manifest incomplete", str(man)[:120], ""))
+        for ic in man["icons"]:
+            if urllib.request.urlopen(url + ic["src"], timeout=10).status != 200: failed.append(("icon not served", ic["src"], ""))
+        pg.evaluate("navigator.serviceWorker.ready.then(() => 1)")
+        shared = "דואר ישראל: החבילה שלך ממתינה. https://israelpost-il.shop/pay"
+        from urllib.parse import quote
+        want = eng.check(shared).headline_he
+        pg.goto(url + "?text=" + quote(shared)); pg.locator("#out").filter(has_text=want).wait_for(timeout=150000)
+        if "text=" in pg.url: failed.append(("shared text left in the address", pg.url[:80], ""))
+        pg.context.set_offline(True)
+        pg.goto(url + "?text=" + quote(shared))
+        try:
+            pg.locator("#out").filter(has_text=want).wait_for(timeout=150000)
+        except Exception:
+            failed.append(("offline check failed", want, pg.inner_text("body")[:120]))
+        pg.context.set_offline(False)
     csp = pg.locator('meta[http-equiv="Content-Security-Policy"]').get_attribute("content") or ""
     stored = str(pg.context.storage_state())
     for text in MESSAGES:

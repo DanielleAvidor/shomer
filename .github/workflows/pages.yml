@@ -4,7 +4,7 @@ name: Demo site
 on:
   push:
     branches: [main]
-    paths: ["docs/index.html", "docs/fonts/**", "docs/img/og.png", "shomer/**", "tools/build_demo.py", "tools/site_smoke.py", ".github/workflows/pages.yml"]
+    paths: ["docs/index.html", "docs/fonts/**", "docs/img/*.png", "docs/manifest.webmanifest", "docs/sw.js", "shomer/**", "tools/build_demo.py", "tools/site_smoke.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Only the demo goes on the site
-        run: mkdir site && cp docs/index.html site/ && cp -r docs/fonts site/fonts && cp docs/img/og.png site/og.png
+        run: mkdir site && cp docs/index.html site/ && cp -r docs/fonts site/fonts && mkdir -p site/img && cp docs/img/*.png site/img/ && cp docs/img/og.png site/og.png && cp docs/manifest.webmanifest docs/sw.js site/
       - name: The engine files the page runs in the browser (same files as the repo, no copy to keep in sync)
         run: |
           mkdir -p site/engine/shomer/data

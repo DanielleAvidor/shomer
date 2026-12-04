@@ -1,0 +1,22 @@
+{
+  "name": "שומר – בודקים הודעה לפני שלוחצים",
+  "short_name": "שומר",
+  "description": "בודקים הודעה חשודה לפני שלוחצים. הבדיקה רצה במכשיר, וההודעה לא נשלחת לשום מקום.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E8EEE6",
+  "theme_color": "#E8EEE6",
+  "icons": [
+    {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {"title": "title", "text": "text", "url": "url"}
+  }
+}
