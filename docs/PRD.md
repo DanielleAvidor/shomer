@@ -405,6 +405,21 @@ Direction, research and product rules are mine; Claude wrote the code and first 
 | A scam that mentions an organization Shomer does not know | Not caught as a lookalike; "can't verify" only. Open |
 | Homoglyph leetspeak (`Leum1`) | Open |
 
+| Link written as text instead of a URL (`evil dot test`, `evil(dot)com`) | Not caught: "can't verify". Open |
+
+**What this threat model does not claim.** Shomer is not "fully secure", and the PRD does not say so, for the same reason the product never says "safe": the claim cannot be proven and a wrong one is worse than none. The claim is limited to what is tested: the evasions in the table above, the regression tests in `tests/test_redteam.py`, and the daily check (`tools/daily_check.py`), which re-runs a set of attacks, the configuration checks below and the sync checks every morning.
+
+**Additional risks, not yet mitigated.**
+
+| Risk | Status |
+|---|---|
+| The family server (`shomer/server.py`) is a local demo: loopback only, no TLS, no per-install token; `/api/report` can be written by any local process. The phone-to-server path over HTTPS described in trust boundary 3 is not built | Not for production. A real family channel needs HTTPS, authentication and pairing before any user data goes through it |
+| Notification access and SMS permission are a high-value target, and a "family monitor" with them is dual-use (stalkerware). | Consent is on-screen and opt-in; no abuse review done. Open |
+| Supply chain: GitHub Actions are pinned by tag, not commit; `pages.yml` runs `npm install pyodide@0.27.2` without a lockfile or integrity check | Open. Pin by commit SHA and add a lockfile |
+| `directory.json` has no signature and no update channel; 8 of 19 entries are unverified; `gov.il` is listed for two organizations | Open (see trust boundary 2) |
+
+**Daily check.** `tools/daily_check.py <repo>` runs the tests, the sync checks, the attack probes, the Android, extension and server configuration checks and a secret scan; it exits non-zero on any failure. A scheduled agent runs it each morning and reports. It does not replace a review by a person.
+
 **What the product never does:** say a message is safe. An official match is shown as "the address is official, this is not confirmation of the message"; a message with nothing to check is shown as "could not check".
 
 ## 21. Review rounds
