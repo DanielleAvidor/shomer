@@ -26,8 +26,9 @@
       "official_url": "https://israelpost.co.il",
       "app": "אפליקציית דואר ישראל",
       "verified": true,
-      "source": "National Cyber Directorate warning (JDN/Maariv coverage); Israel Hayom article naming israelpost.co.il as the official address",
-      "context_he": "ציפיתם לחבילה מדואר ישראל?"
+      "source": "Israel Police warning on gov.il (2021-12-07) says to enter the official Israel Post site at https://israelpost.co.il. Earlier sources kept as background. Re-checked 2026-12-15.",
+      "context_he": "ציפיתם לחבילה מדואר ישראל?",
+      "source_url": "https://www.gov.il/he/pages/police_7-12-21_cybercrime_israel_post_sms"
     },
     {
       "id": "carmel_tunnels",
@@ -251,8 +252,9 @@
       "official_url": "https://www.discountbank.co.il",
       "app": "אפליקציית בנק דיסקונט",
       "verified": true,
-      "source": "Bank Discount's own site and documents (www.discountbank.co.il). Checked 2026-11-21.",
-      "context_he": "יש לכם עניין פתוח בבנק דיסקונט?"
+      "source": "Discount group data-security page (Mercantile Discount Bank's site, Discount's text): 'The bank's website address is https://www.discountbank.co.il'. discountbank.co.il's own phishing page does not state the address. Re-checked 2026-12-15.",
+      "context_he": "יש לכם עניין פתוח בבנק דיסקונט?",
+      "source_url": "https://www.mercantile.co.il/map/private/online-banking/data-security/protection/?tab=3"
     },
     {
       "id": "bank_mizrahi",
@@ -337,8 +339,9 @@
       "official_url": "https://www.iec.co.il",
       "app": "אפליקציית חברת החשמל",
       "verified": true,
-      "source": "IEC statements quoted by Israel National News and ESET Israel name iec.co.il as the official address (secondary reporting of the company's warning). Checked 2026-11-21.",
-      "context_he": "ציפיתם לחשבון או הודעה מחברת החשמל?"
+      "source": "The company's own X account (@IecIsrael, 2022-01-04): the only current link is the company's official site iec.co.il. Press coverage repeats it. No page on iec.co.il found. Re-checked 2026-12-15.",
+      "context_he": "ציפיתם לחשבון או הודעה מחברת החשמל?",
+      "source_url": "https://x.com/IecIsrael/status/1478352186522361857"
     },
     {
       "id": "maccabi",
