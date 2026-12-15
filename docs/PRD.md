@@ -30,9 +30,9 @@
 
 **Why now.** The old tells are no longer reliable. Broken Hebrew used to give scams away, but some recent campaigns contain no spelling errors at all, and AI makes convincing messages cheaper to produce. Platforms are starting to add scam warnings, but none are built around Israeli institutions and a family loop.
 
-**First-hand observation [Hypothesis, n=2].** The builder's grandmother and mother often forward suspicious messages to her or click a link and only then realize it was dangerous. *Open: no single concrete incident is recorded yet (message type, what happened after the click, how it was found out); the first validation step is to collect one.*
+**First-hand observation [Hypothesis, n=2].** Two older relatives of the builder often forward suspicious messages to her or click a link and only then realize it was dangerous. *Open: no single concrete incident is recorded yet (message type, what happened after the click, how it was found out); the first validation step is to collect one.*
 
-**Core insight.** The best current protection is a trusted person ("ask my granddaughter"). The product should reproduce that trusted check at the moment the message arrives, and keep the family member informed.
+**Core insight.** The best current protection is a trusted person ("ask my relative"). The product should reproduce that trusted check at the moment the message arrives, and keep the family member informed.
 
 ## 2. Users
 
@@ -42,8 +42,8 @@
 
 **Why this segment first:**
 - They tend to lose more money per incident and are especially exposed to scams that impersonate government bodies, which is exactly what the product verifies (US data, to confirm for Israel).
-- They are "extreme users" in digital confidence: a message and alert that a grandmother understands is clearer for everyone (the curb-cut effect).
-- Direct access to real users from the start (design partners: the builder's grandmother and mother). Caution: relatives are polite, so success is measured by behavior, not enthusiasm.
+- They are "extreme users" in digital confidence: a message and alert that an older adult understands is clearer for everyone (the curb-cut effect).
+- Direct access to real users from the start (design partners: two older relatives of the builder). Caution: relatives are polite, so success is measured by behavior, not enthusiasm.
 
 **Expansion path:** other adults, then young adults and children (different scam types and channels, and privacy rules for minors), then more platforms. Condition for expanding: the metrics in section 7 meet their targets in the first segment.
 
@@ -94,7 +94,7 @@ The relative who today answers "is this real?". Working assumptions **[Hypothesi
 
 ### Differentiators to test (hypotheses)
 1. **Verify against an official source, then route to it.** A curated directory of Israeli institutions and a one-tap "open the official site or app".
-2. **Independence first, family loop optional.** [Hypothesis, weakened; and the family loop is no longer unique, since Phishy offers one] Both older women asked declined alerts about themselves, and one wanted alerts about her own mother only when the danger is certain (section 14), so the product leads with "the phone checks and warns me" and treats the family loop as an opt-in extra, not the core differentiator.
+2. **Independence first, family loop optional.** [Hypothesis, weakened; and the family loop is no longer unique, since Phishy offers one] Both older women asked declined alerts about themselves, and one wanted alerts about her own parent only when the danger is certain (section 14), so the product leads with "the phone checks and warns me" and treats the family loop as an opt-in extra, not the core differentiator.
 3. **Designed for older adults.** Large text, one button, a calm tone.
 
 **Before claiming any difference publicly:** run the same real messages through Phishy, ScanMySMS, Fisherman and Google Messages and record how each behaves.
@@ -276,7 +276,7 @@ Not built: any real advisor. Testing one needs an API key and network access, an
 
 ## 14. First user research (five short oral conversations, plus the builder's self-report)
 
-On 2026-11-21 one older woman (the builder's grandmother, Android, SMS and WhatsApp) answered a short oral questionnaire about suspicious messages, read aloud by the builder. Full notes and limits: `docs/research/interview-01-grandmother.md`.
+On 2026-11-21 one older woman (a relative of the builder, Android, SMS and WhatsApp) answered a short oral questionnaire about suspicious messages, read aloud by the builder. Full notes and limits: `docs/research/interview-01-family-member.md`.
 
 What it changes in this document (hypotheses to test, based on n=1):
 - **Positioning.** The strongest signal is a wish for independence. She declined automatic alerts to family and wants the phone to check and warn her. The family screen should become optional, with sharing only when she chooses. The earlier "family guardian" framing needs to be revisited after more interviews.
@@ -285,16 +285,16 @@ What it changes in this document (hypotheses to test, based on n=1):
 - **Pop-up.** She wants the warning as a pop-up on the screen.
 - **Context.** What protected her was knowing she had no parcel. A context question is a candidate feature (see section 13).
 
-Not yet validated: any of the above with a second person, the mother, or someone outside the family.
+Not yet validated: any of the above with a second person, the second relative, or someone outside the family.
 
 
-### Update after two more conversations (mother and builder)
-Notes: `docs/research/questionnaire-02-mother.md`, `docs/research/self-report-03-builder.md`. All from one family, so they are not independent.
+### Update after two more conversations (a second relative and builder)
+Notes: `docs/research/questionnaire-02-family-member.md`, `docs/research/self-report-03-builder.md`. All from one family, so they are not independent.
 
 - **Pattern repeats.** Both older women received the same two scams (Road 6 and Israel Post), asked family, and then asked an AI chat. The builder receives one about every one to two months and checks it herself by comparing addresses and signing in to the real site.
 - **Frequency is low.** Roughly one suspicious message per month per person. The value is catching the rare costly mistake, not daily convenience.
-- **Both older women want an immediate warning** from the phone saying the link does not lead to the real site, and they want to paste or share a message to check it. The mother has an iPhone, so the Android SMS approach does not reach her; paste and share do.
-- **Family alerts:** neither wants alerts about herself. The mother wants alerts about her own mother, only for certain danger, and the grandmother agreed aloud. Built as: alerts only after on-screen consent and only for high-confidence results (`certain`).
+- **Both older women want an immediate warning** from the phone saying the link does not lead to the real site, and they want to paste or share a message to check it. The second relative has an iPhone, so the Android SMS approach does not reach her; paste and share do.
+- **Family alerts:** neither wants alerts about herself. The second relative wants alerts about her own parent, only for certain danger, and the parent agreed aloud. Built as: alerts only after on-screen consent and only for high-confidence results (`certain`).
 
 
 ### Changes made because of this
@@ -307,7 +307,7 @@ Notes: `docs/research/questionnaire-02-mother.md`, `docs/research/self-report-03
 Whether the app should check automatically on Android (needs the Android build), an iPhone share extension, deeper links into each organisation's personal area (needs verified official pages), and testing the product itself with people outside the family.
 
 ### Update after a fourth conversation (outside the family)
-Notes: `docs/research/interview-04-friends-grandmother.md`. A friend's grandmother, 77. Reported by the builder; no numbers recorded.
+Notes: `docs/research/interview-04-outside-family.md`. An older woman outside the family, 77. Reported by the builder; no numbers recorded.
 
 - **Real harm, no warning sign.** She tapped two phishing links and once entered card details. She did not know they were fake, so she asked nobody. "Ask family" only helps after suspicion, and suspicion is what she lacked.
 - **Routine services are the weak point.** The messages usually imitate services she already uses, such as Israel Post, so they look normal. This supports the context question per organisation and a warning that names the organisation.
