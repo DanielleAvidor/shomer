@@ -39,7 +39,7 @@ jobs:
           mkdir -p ../site/pyodide
           cp node_modules/pyodide/pyodide.js node_modules/pyodide/pyodide.asm.js node_modules/pyodide/pyodide.asm.wasm node_modules/pyodide/python_stdlib.zip node_modules/pyodide/pyodide-lock.json ../site/pyodide/
           du -sh ../site/pyodide
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
       - name: Browser test of the built site (messages that are not examples must get the engine's own answer)
         run: |
