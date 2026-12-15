@@ -24,7 +24,7 @@ What changed my mind:
 
 ## Where it stands
 
-The engine, 13 verified organizations, the Hebrew demo and an Android app work. There are 234 Python tests, and on every push the Kotlin version is checked against the Python one on 558 messages (0 differences). Details and how to run it: [docs/EVIDENCE.md](docs/EVIDENCE.md).
+The engine, 13 verified organizations, the Hebrew demo and an Android app work. There are 234 Python tests, and on every push the Kotlin version is checked against the Python one on 558 messages (0 differences). Details and how to run it: [docs/EVIDENCE.md](docs/EVIDENCE.md). A Power BI dataset built from the evaluation run, for building a dashboard (Hebrew guide): [docs/powerbi](docs/powerbi/README.md).
 
 ## Limits
 
