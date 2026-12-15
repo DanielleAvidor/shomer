@@ -142,3 +142,25 @@ def test_closed_gaps_are_not_quiet(text):
 def test_closed_gaps_do_not_flag_ordinary_messages(text):
     r = E.check(text)
     assert not r.applicable
+
+
+# ---- Kvish 6 and PayPal were verified from their own pages (2026-12-15): the real address matches, lookalikes still do not ----
+def test_verified_kvish6_and_paypal_match_only_their_real_addresses():
+    assert v("כביש 6: הצהרון החודשי באתר https://www.kvish6.co.il") is M
+    assert v("PayPal: your statement is ready https://www.paypal.com/myaccount") is M
+    assert v("כביש 6: חוב https://kvish6.co.il.pay-now.top/bills") is D
+    assert v("כביש 6: חוב https://www.kvish6-pay.co.il/x") is D
+    assert v("PayPal: verify your account https://paypal.com.secure-login.top") is D
+    assert v("PayPal: verify your account https://paypa1.com/login") is D
+
+
+def test_kvish6_official_link_with_pressure_is_still_not_a_match():
+    assert v("כביש 6: חוב פתוח, שלמו תוך 24 שעות כדי למנוע עיקול https://www.kvish6.co.il/pay") is C
+
+
+def test_gov_il_belongs_to_one_organization_only():
+    import json
+    from collections import Counter
+    from shomer.engine import DATA
+    domains = [d for o in json.loads(DATA.read_text(encoding="utf-8"))["orgs"] for d in o["domains"]]
+    assert [d for d, n in Counter(domains).items() if n > 1] == []

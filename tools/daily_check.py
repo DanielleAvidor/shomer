@@ -42,6 +42,8 @@ verified = [o for o in d["orgs"] if o.get("verified")]
 unverified = [o["id"] for o in d["orgs"] if not o.get("verified")]
 bad = [o["id"] for o in verified if not o.get("source") or "TO VERIFY" in o.get("source", "").upper() or not o.get("domains")]
 rec("PASS" if not bad else "FAIL", "verified orgs have source + domains", ",".join(bad))
+nosrc = [o["id"] for o in verified if not o.get("source_url")]
+rec("WARN" if nosrc else "PASS", "verified orgs name the page that confirms the address (source_url)", ",".join(nosrc))
 ids = [o["id"] for o in d["orgs"]]
 rec("PASS" if len(ids) == len(set(ids)) else "FAIL", "org ids unique")
 shared = {}
@@ -49,7 +51,7 @@ for o in d["orgs"]:
     for dom in o.get("domains", []):
         shared.setdefault(dom, []).append(o["id"])
 amb = {k: v for k, v in shared.items() if len(v) > 1}
-rec("WARN" if amb else "PASS", "no domain claimed by two orgs", json.dumps(amb))
+rec("FAIL" if amb else "PASS", "no domain claimed by two orgs", json.dumps(amb))
 for dom in sum((o.get("domains", []) for o in verified), []):
     if dom in {"github.io", "blogspot.com", "wixsite.com", "weebly.com", "googleusercontent.com", "web.app", "pages.dev"}:
         rec("FAIL", "verified domain is shared hosting", dom)

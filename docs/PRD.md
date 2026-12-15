@@ -416,7 +416,7 @@ Direction, research and product rules are mine; Claude wrote the code and first 
 | The family server (`shomer/server.py`) is a local demo: loopback only, no TLS, no per-install token; `/api/report` can be written by any local process. The phone-to-server path over HTTPS described in trust boundary 3 is not built | Not for production. A real family channel needs HTTPS, authentication and pairing before any user data goes through it |
 | Notification access and SMS permission are a high-value target, and a "family monitor" with them is dual-use (stalkerware). | Consent is on-screen and opt-in; no abuse review done. Open |
 | Supply chain: GitHub Actions are pinned by commit SHA and Pyodide is installed from a lockfile with hashes (`npm ci`) (2026-12-15); Dependabot proposes updates weekly | Reduced, not closed: a pinned dependency is only as safe as the version pinned, and every update PR must be read |
-| `directory.json` has no signature and no update channel; 8 of 19 entries are unverified; `gov.il` is listed for two organizations | Open (see trust boundary 2) |
+| `directory.json` has no signature and no update channel; 6 of 19 entries are unverified (Home Front Command, Bit, Tax Authority, Cal, Isracard, Max); 7 of the 13 verified entries still lack a `source_url` | Open (see trust boundary 2). `gov.il` is now listed for one organization only (2026-12-15) |
 
 **Daily check.** `tools/daily_check.py <repo>` runs the tests, the sync checks, the attack probes, the Android, extension and server configuration checks and a secret scan; it exits non-zero on any failure. A scheduled agent runs it each morning and reports. It does not replace a review by a person.
 

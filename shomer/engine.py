@@ -90,6 +90,7 @@ class Org:
     app: str
     verified: bool
     source: str
+    source_url: str = ""  # the page of the organization's own site (or an official warning) that names the address
     restricted_paths: dict = field(default_factory=dict)
     unconfirmed_domains: list = field(default_factory=list)  # probably the organization's, not confirmed from its own site: never "official", never "lookalike"
     context_he: str = ""  # a question that helps the person judge: were you expecting this?
