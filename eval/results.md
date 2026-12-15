@@ -5,8 +5,8 @@
 - Scams hard-blocked with 'Don't click': 32/41
 - Scams wrongly reported as 'matches official' (worst failure): 0
 - Legitimate messages wrongly told 'Don't click' (false alarms): 0/12
-- Legitimate messages told 'can't verify' (friction): 7/12
-- Legitimate messages confirmed as matching the official site: 5/12
+- Legitimate messages told 'can't verify' (friction): 6/12
+- Legitimate messages confirmed as matching the official site: 6/12
 - Cases where verdict differs from expectation: 0
 
 ## Scams that are only 'can't verify' (known gaps)

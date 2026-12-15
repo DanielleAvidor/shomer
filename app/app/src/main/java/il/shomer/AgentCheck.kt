@@ -8,14 +8,15 @@ import android.content.Context
  * short-lived hash is kept in memory so the same message is not announced twice.
  */
 object AgentCheck {
-    private val seen = LinkedHashMap<Int, Long>()
+    private val seen = LinkedHashMap<String, Long>()
     private const val WINDOW_MS = 6 * 60 * 60 * 1000L // long enough that a re-posted notification or an RCS copy of an SMS is not announced twice
 
     @Synchronized
     private fun alreadySeen(text: String): Boolean {
         val now = System.currentTimeMillis()
         seen.entries.removeAll { now - it.value > WINDOW_MS }
-        val key = text.trim().hashCode()
+        // SHA-256, not String.hashCode(): two different texts can share a hashCode on purpose ("Aa" and "BB"), which would let a scam be dropped as "already seen".
+        val key = java.security.MessageDigest.getInstance("SHA-256").digest(text.trim().toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
         if (seen.containsKey(key)) return true
         seen[key] = now
         return false
