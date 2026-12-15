@@ -28,6 +28,8 @@ _URL_RE = re.compile(
 _IP_RE = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}$")
 _TRAILING = ".,;:!?)]}״\"'"
 # Israeli phone numbers (mobile 05x, landline 02-09, 07x). Star numbers such as *5424 are not matched.
+# A sum of money in shekels. An official match is not enough when the message also talks about money (a fee to pay, a refund to claim).
+_AMOUNT_RE = re.compile(r"\d[\d.,]*\s?(?:ש\"ח|שח|ש״ח|₪|שקל(?:ים)?)|₪\s?\d|\b(?:nis|ils)\s?\d", re.IGNORECASE)
 _PHONE_RE = re.compile(
     r"(?<![\d*])0(?:5\d|[2-489]|7\d)[-\s]?\d{3}[-\s]?\d{4}(?!\d)"                       # 050-1234567
     r"|(?<![\d*])(?:\+|00)?972[-\s]?\(?0?\)?[-\s]?(?:5\d|[2-489]|7\d)[-\s]?\d{3}[-\s]?\d{4}(?!\d)"  # +972 52 123 4567
@@ -203,7 +205,7 @@ def parse_tail(url: str) -> str:
 
 _REDIRECT_TAIL = re.compile(r"(?:https?:)?//|https?%3a|%2f%2f|%5c%5c", re.I)
 # "?next=evil.test": a parameter that names a destination and holds a bare address
-_REDIRECT_PARAM = re.compile(r"[?&;#][a-z0-9_.-]*(?:url|uri|redirect|redir|next|return|goto|dest|target|link|continue|forward)[a-z0-9_.-]*=([a-z0-9-]+(?:\.[a-z0-9-]+)*\.([a-z]{2,24}))(?=[/?&#;]|$)", re.I)
+_REDIRECT_PARAM = re.compile(r"[?&;#](?:[a-z0-9_.-]*(?:url|uri|redirect|redir|next|return|goto|dest|target|link|continue|forward)[a-z0-9_.-]*|u|q|r|l|to|go|out|ref|site|host|domain)=([a-z0-9-]+(?:\.[a-z0-9-]+)*\.([a-z]{2,24}))(?=[/?&#;]|$)", re.I)
 
 
 def _unquote_deep(s: str) -> str:
@@ -478,6 +480,10 @@ class Engine:
                 verdict = Verdict.CANT_VERIFY
                 downgraded = True
                 reasons.append("ההודעה מבקשת גם להתקשר למספר טלפון, וזה לא משהו שאנחנו יכולים לבדוק")
+            if _AMOUNT_RE.search(_URL_RE.sub(" ", text)):
+                verdict = Verdict.CANT_VERIFY
+                downgraded = True
+                reasons.append("הכתובת תואמת, אבל ההודעה מזכירה סכום כסף. גופים רשמיים לא מבקשים תשלום ולא מבטיחים כסף בהודעה")
             if sig_ids & {"credentials", "install", "payment", "prize", "family", "threat"} or len(pressure) >= 2:
                 verdict = Verdict.CANT_VERIFY
                 downgraded = True

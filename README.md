@@ -24,13 +24,13 @@ What changed my mind:
 
 ## Where it stands
 
-The engine, 13 verified organizations, the Hebrew demo and an Android app work. There are 224 Python tests, and on every push the Kotlin version is checked against the Python one on 547 messages (0 differences). Details and how to run it: [docs/EVIDENCE.md](docs/EVIDENCE.md).
+The engine, 13 verified organizations, the Hebrew demo and an Android app work. There are 234 Python tests, and on every push the Kotlin version is checked against the Python one on 558 messages (0 differences). Details and how to run it: [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
 ## Limits
 
 - **No real link between two phones.** The family part is a ready-made message that the protected person sends herself to one chosen relative. The "family" tab in the demo shows invented data. Pairing by code, accounts and push alerts are not built (PRD section 10).
 - **Never run on a physical phone.** The first real phone blocked the install. Another route is needed; see PRD section 9.
-- **Accuracy on real messages is unknown.** The test messages were written by the person who wrote the rules, so they guard against regressions but do not measure accuracy. 0 misses in 41 scams is still consistent with a true miss rate of about 7%.
+- **Accuracy on real messages is unknown.** The test messages were written by the person who wrote the rules, so they guard against regressions but do not measure accuracy. 0 misses in 45 scams is still consistent with a true miss rate of about 7%.
 - **Friction.** 3 of 22 legitimate messages raise an SMS alert, and 6 of 12 legitimate messages with a link end as "could not check".
 - **Thin user evidence:** five short oral conversations (two women in my family, a friend's grandmother, 77, a man aged 81, and a father speaking about his 9-year-old daughter), an anonymous survey with 6 answers (3 under 30, 2 aged 40-75, 1 over 75), plus my own self-report as the builder. None of it is a representative sample. The AI reviewer roles are role-play, not user research.
 - **Directory:** 13 of 19 organizations verified; Bit, the Tax Authority, the Home Front Command, Cal, Isracard and Max are not.

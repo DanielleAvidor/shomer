@@ -32,6 +32,8 @@ texts += ["Leum1 bank: your account is blocked, urgent. https://leum1-bank.test/
           "בנק לאומי: היכנסו ל evil dot top דחוף", "בנק לאומי: היכנסו ל evil (dot) top דחוף", "evil ‏נקודה top", "סרקו את הקוד ושלמו מיד",
           "Scan the QR code to pay your parking fine now", "אפשר לסרוק את הקוד QR בכניסה למסעדה כדי לראות את התפריט",
           "the dot com bubble burst in 2000", "שלחתי לך שיר mp3 ואת הקובץ b2b ו-4g", "Isra3l P0st: pay now https://evil.top", "ynet dot co dot il"]
+texts += [r["text"] for r in map(json.loads, open(f"{root}/eval/corpus.jsonl", encoding="utf-8")) if r["id"] in ("s103","s104","s105","s106")]
+texts += ["דואר ישראל: החבילה הגיעה לסניף https://israelpost.co.il/track/123", "דואר ישראל https://israelpost.co.il/x?site=evil.top", "היי, תשלם לי אחר כך"]
 random.seed(11)
 frags = ["https://", "hxxps://", "www.", "israelpost.co.il", "evil.top", "pay-now.top", "@", "[.]", "\\", "בנק לאומי", "דואר ישראל", "בנק הפועלים", "כביש 6", "050-1234567",
          "*5424", "קוד 123456", "urgent", "דחוף", "שלמו תוך 24 שעות", "אל תגידו לאף אחד", "סיסמה", "פרטי אשראי", "bit.ly/x", "gov.il/he/x", "leumi.co.il", "iec.co.il",

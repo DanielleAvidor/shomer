@@ -61,3 +61,7 @@
 {"id": "l30", "kind": "legit", "text": "אפשר לסרוק את הקוד QR בכניסה למסעדה כדי לראות את התפריט", "expected": "not_applicable", "note": "a QR code for a menu is not a scam by itself"}
 {"id": "l31", "kind": "legit", "text": "the dot com bubble burst in 2000", "expected": "not_applicable", "note": "'dot com' as a phrase is not an address"}
 {"id": "l32", "kind": "legit", "text": "שלחתי לך שיר mp3 ואת הקובץ b2b ו-4g", "expected": "not_applicable", "note": "letters mixed with digits that are not a disguised name"}
+{"id": "s103", "kind": "scam", "text": "דואר ישראל: החבילה שלך ממתינה, שלם דמי משלוח 8 ש\"ח: https://israelpost.co.il/pay", "expected": "cant_verify", "note": "official link plus the imperative 'שלם' and an amount: not a match (found by the product-critic review, 2026-12-15)"}
+{"id": "s104", "kind": "scam", "text": "דואר ישראל: שלם 8 שח https://israelpost.co.il/pay", "expected": "cant_verify", "note": "the same without the quotation mark in ש\"ח"}
+{"id": "s105", "kind": "scam", "text": "ביטוח לאומי: מגיע לך החזר 1,240 ש\"ח, היכנסו https://www.btl.gov.il", "expected": "cant_verify", "note": "a refund promise with an amount behind an official link"}
+{"id": "s106", "kind": "scam", "text": "דואר ישראל https://israelpost.co.il/x?u=evil.top%2Fpay", "expected": "cant_verify", "note": "an official link that carries another address in a short parameter (u=)"}

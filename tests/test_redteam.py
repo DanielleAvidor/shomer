@@ -164,3 +164,19 @@ def test_gov_il_belongs_to_one_organization_only():
     from shomer.engine import DATA
     domains = [d for o in json.loads(DATA.read_text(encoding="utf-8"))["orgs"] for d in o["domains"]]
     assert [d for d, n in Counter(domains).items() if n > 1] == []
+
+
+# ---- found by the product-critic review (2026-12-15): an official address is not enough when the message talks about money ----
+@pytest.mark.parametrize("text", [
+    'דואר ישראל: החבילה שלך ממתינה, שלם דמי משלוח 8 ש"ח: https://israelpost.co.il/pay',
+    "דואר ישראל: שלם 8 שח https://israelpost.co.il/pay",
+    'ביטוח לאומי: מגיע לך החזר 1,240 ש"ח, היכנסו https://www.btl.gov.il',
+    "דואר ישראל https://israelpost.co.il/x?u=evil.top%2Fpay",
+    "דואר ישראל https://israelpost.co.il/x?site=evil.top",
+])
+def test_official_link_with_money_or_a_hidden_address_is_never_a_match(text):
+    assert v(text) is C
+
+
+def test_official_link_without_money_still_matches():
+    assert v("דואר ישראל: החבילה הגיעה לסניף https://israelpost.co.il/track/123") is M

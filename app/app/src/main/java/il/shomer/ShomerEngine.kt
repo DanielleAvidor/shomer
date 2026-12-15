@@ -236,6 +236,10 @@ class ShomerEngine(directoryJson: String) {
                 verdict = Verdict.CANT_VERIFY; downgraded = true
                 reasons.add("ההודעה מבקשת גם להתקשר למספר טלפון, וזה לא משהו שאנחנו יכולים לבדוק")
             }
+            if (AMOUNT_RE.containsMatchIn(URL_RE.replace(text, " "))) {
+                verdict = Verdict.CANT_VERIFY; downgraded = true
+                reasons.add("הכתובת תואמת, אבל ההודעה מזכירה סכום כסף. גופים רשמיים לא מבקשים תשלום ולא מבטיחים כסף בהודעה")
+            }
             if (ids.any { it in setOf("credentials", "install", "payment", "prize", "family", "threat") } || pressure.size >= 2) {
                 verdict = Verdict.CANT_VERIFY; downgraded = true
                 reasons.add("הכתובת תואמת, אבל ההודעה מלחיצה או מבקשת פרטים. גופים רשמיים לא עושים את זה בהודעה")
@@ -330,6 +334,8 @@ class ShomerEngine(directoryJson: String) {
         private val FILE_EXT_AMBIGUOUS = setOf("md", "py", "sh", "kt", "rs", "zip")
         private val HONORIFIC = setOf("mr", "mrs", "ms", "dr", "prof", "st", "vs", "no", "etc")
         private val COMMON_TLD = setOf("com", "net", "org", "il", "info", "co", "io", "me")
+        // A sum of money in shekels: an official match is not enough when the message also talks about money.
+        private val AMOUNT_RE = Regex("""\d[\d.,]*\s?(?:ש"ח|שח|ש״ח|₪|שקל(?:ים)?)|₪\s?\d|\b(?:nis|ils)\s?\d""", RegexOption.IGNORE_CASE)
         private val NOT_CODE = setOf("credentials", "family", "payment", "install", "prize", "threat")
         private val CODE_NUM = unicodeRegex("""(?:קוד|סיסמ)[^.\n]{0,25}\d{4,8}|\d{4,8}[^.\n]{0,20}(?:קוד|סיסמ)""", ignoreCase = false)
         private val CODE_WARN = unicodeRegex("""אל (?:ת)?(?:מסור|שתף|שלח|גל|ספר|תגיד)|לעולם|לא (?:מבקש|נבקש)""", ignoreCase = false)
@@ -356,7 +362,7 @@ class ShomerEngine(directoryJson: String) {
         const val MAX_CHARS = 20000 // longer messages are cut for analysis and never reach "matches official"
         private val REDIRECT_TAIL = Regex("(?:https?:)?//|https?%3a|%2f%2f|%5c%5c", RegexOption.IGNORE_CASE)
         // "?next=evil.test": a parameter that names a destination and holds a bare address
-        private val REDIRECT_PARAM = Regex("[?&;#][a-z0-9_.-]*(?:url|uri|redirect|redir|next|return|goto|dest|target|link|continue|forward)[a-z0-9_.-]*=([a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.([a-z]{2,24}))(?=[/?&#;]|$)", RegexOption.IGNORE_CASE)
+        private val REDIRECT_PARAM = Regex("[?&;#](?:[a-z0-9_.-]*(?:url|uri|redirect|redir|next|return|goto|dest|target|link|continue|forward)[a-z0-9_.-]*|u|q|r|l|to|go|out|ref|site|host|domain)=([a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.([a-z]{2,24}))(?=[/?&#;]|$)", RegexOption.IGNORE_CASE)
 
         /** Percent-decode up to three times, so that %253A%252F%252F (double encoding) is seen as ://. */
         private fun unquoteDeep(input: String): String {
