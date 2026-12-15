@@ -351,6 +351,7 @@ class ShomerEngine(directoryJson: String) {
         fun prepare(text: String): String =
             CONTROL.replace(INVISIBLE.replace(pre(text), ""), "").replace("\u3002", ".").replace("\uff61", ".")
                 .replace(Regex("hxxp", RegexOption.IGNORE_CASE), "http").replace(Regex("""\[\.\]|\(\.\)|\{\.\}"""), ".")
+                .let { DEFANG_DOT.replace(it, ".") } // "evil dot top", "evil (dot) top"
         private val CONTROL = Regex("[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]")
         const val MAX_CHARS = 20000 // longer messages are cut for analysis and never reach "matches official"
         private val REDIRECT_TAIL = Regex("(?:https?:)?//|https?%3a|%2f%2f|%5c%5c", RegexOption.IGNORE_CASE)
@@ -448,9 +449,18 @@ class ShomerEngine(directoryJson: String) {
 }
 
 
+private const val TLDS = "com|net|org|info|biz|xyz|top|online|site|shop|store|live|link|click|vip|icu|buzz|cfd|sbs|club|app|cyou|rest|ink|co|il|me|io|ru|cc"
+private val DEFANG_DOT = Regex("(?<=[a-z0-9-]{4})(?:\\s*[(\\[{]\\s*(?:dot|נקודה)\\s*[)\\]}]\\s*|\\s+(?:dot|נקודה)\\s+)(?=(?:$TLDS)(?![a-z0-9]))", RegexOption.IGNORE_CASE)
+private val LEET_TOKEN = Regex("(?<![A-Za-z0-9])[A-Za-z0-9]{3,}(?![A-Za-z0-9])")
+
+private fun unleet(t: String): String =
+    if (t.count { it.isLetter() } >= 2 && t.any { it in "01345" })
+        t.map { when (it) { '0' -> 'o'; '1' -> 'i'; '3' -> 'e'; '4' -> 'a'; '5' -> 's'; else -> it } }.joinToString("") else t
+
 private val OBFUSCATION = Regex("(?<=[א-ת])[.\\-_*·\\u200b-\\u200f\\u05b0-\\u05c7](?=[א-ת])")
 
 private val SPREAD = ShomerEngine.unicodeRegex("""(?<![^\W\d_])(?:[^\W\d_] ){2,}[^\W\d_](?![^\W\d_])""", ignoreCase = false)
 
 /** Undo common obfuscation: dots, dashes, zero-width characters or niqqud between Hebrew letters, and letters spread out with spaces. */
-fun normalize(text: String): String = SPREAD.replace(OBFUSCATION.replace(text, "")) { it.value.replace(" ", "") }
+fun normalize(text: String): String =
+    SPREAD.replace(LEET_TOKEN.replace(OBFUSCATION.replace(text, "")) { unleet(it.value) }) { it.value.replace(" ", "") }

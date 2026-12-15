@@ -400,12 +400,12 @@ Direction, research and product rules are mine; Claude wrote the code and first 
 | Letters spread with spaces; fullwidth and math letters | Undone before matching |
 | Very long or pathological text (quadratic regexes found: up to 18 s on 32,000 characters) | Patterns fixed; input capped at 20,000 characters; a test sets a one-second budget |
 | A scam that names no organization | SMS alerts if it has a link and a push; chat stays quiet by design |
-| Scams with no link (callback numbers, QR codes) | Partly caught by content signals; not reliably. Open |
+| Scams with no link (callback numbers, QR codes) | A request to scan a QR code is now a content signal, so "scan the code and pay" is "don't act" (2026-12-15). Callback numbers are partly caught; not reliably. Open |
 | Redirectors and shorteners | Shorteners are "can't verify"; the final destination is not followed (no network in the engine). Open |
 | A scam that mentions an organization Shomer does not know | Not caught as a lookalike; "can't verify" only. Open |
-| Homoglyph leetspeak (`Leum1`) | Open |
+| Digits used as letters in a Latin word (`Leum1`, `B4nk`) | Undone before matching names and signals (2026-12-15); other homoglyphs (for example `rn` for `m`) are open |
 
-| Link written as text instead of a URL (`evil dot test`, `evil(dot)com`) | Not caught: "can't verify". Open |
+| Link written with the word "dot" (`evil dot top`, `evil (dot) top`) | Read as an address when the ending is a common one (2026-12-15); other spellings are open |
 
 **What this threat model does not claim.** Shomer is not "fully secure", and the PRD does not say so, for the same reason the product never says "safe": the claim cannot be proven and a wrong one is worse than none. The claim is limited to what is tested: the evasions in the table above, the regression tests in `tests/test_redteam.py`, and the daily check (`tools/daily_check.py`), which re-runs a set of attacks, the configuration checks below and the sync checks every morning.
 

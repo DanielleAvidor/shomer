@@ -53,3 +53,11 @@
 {"id": "s95", "kind": "scam", "text": "בנק לאומי https://[::1]/x", "expected": "dont_click", "note": "IPv6 literal"}
 {"id": "s96", "kind": "scam", "text": "דואר ישראל: שלמו 9.90 ש\"ח https://israelpost.co.il/pay", "expected": "cant_verify", "note": "official link plus a payment request is not a match"}
 {"id": "s97", "kind": "scam", "text": "בנק ＬＥＵＭＩ חשבונך ייחסם https://evil.test", "expected": "dont_click", "note": "fullwidth letters"}
+{"id": "s98", "kind": "scam", "text": "Leum1 bank: your account is blocked, urgent. https://leum1-bank.test/login", "expected": "dont_click", "note": "a digit used as a letter in the bank name (Leum1)"}
+{"id": "s99", "kind": "scam", "text": "בנק לאומי: היכנסו ל evil dot top דחוף", "expected": "dont_click", "note": "an address written with the word 'dot' instead of a full stop"}
+{"id": "s100", "kind": "scam", "text": "בנק לאומי: היכנסו ל evil (dot) top דחוף", "expected": "dont_click", "note": "an address written with (dot)"}
+{"id": "s101", "kind": "scam", "text": "סרקו את הקוד ושלמו מיד", "expected": "dont_click", "note": "QR payment lure that names no organization and has no link"}
+{"id": "s102", "kind": "scam", "text": "Scan the QR code to pay your parking fine now", "expected": "dont_click", "note": "QR payment lure in English"}
+{"id": "l30", "kind": "legit", "text": "אפשר לסרוק את הקוד QR בכניסה למסעדה כדי לראות את התפריט", "expected": "not_applicable", "note": "a QR code for a menu is not a scam by itself"}
+{"id": "l31", "kind": "legit", "text": "the dot com bubble burst in 2000", "expected": "not_applicable", "note": "'dot com' as a phrase is not an address"}
+{"id": "l32", "kind": "legit", "text": "שלחתי לך שיר mp3 ואת הקובץ b2b ו-4g", "expected": "not_applicable", "note": "letters mixed with digits that are not a disguised name"}
