@@ -83,7 +83,8 @@
           "/he/service/enforcement-reports"
         ]
       },
-      "context_he": "קיבלת לאחרונה דוח או קנס?"
+      "context_he": "קיבלת לאחרונה דוח או קנס?",
+      "source_url": "https://www.gov.il/he/service/enforcement-reports"
     },
     {
       "id": "home_front_command",
@@ -102,7 +103,7 @@
       "official_url": "https://www.oref.org.il",
       "app": "אפליקציית פיקוד העורף",
       "verified": false,
-      "source": "oref.org.il appears in an official municipal document; TO RE-CHECK directly on the Home Front Command site",
+      "source": "oref.org.il appears in an official municipal document; TO RE-CHECK directly on the Home Front Command site (2026-12-15: oref.org.il presents itself as the Home Front Command's site, but states no address and no fake-message warning; still unconfirmed.)",
       "context_he": "ביקשת עדכונים מפיקוד העורף?"
     },
     {
@@ -129,9 +130,10 @@
       ],
       "official_url": "https://www.kvish6.co.il",
       "app": "",
-      "verified": false,
-      "source": "TO VERIFY: Derech Eretz published a warning on its own site (Globes, 25.8.2025) but the exact domain was not confirmed in desk research",
-      "context_he": "נסעת בכביש 6 לאחרונה?"
+      "verified": true,
+      "source": "Kvish 6's own site (www.kvish6.co.il): a notice titled 'fake messages in the name of Kvish 6' says bills are paid only in the personal area, whose links are on service.kvish6.co.il. Checked 2026-12-15.",
+      "context_he": "נסעת בכביש 6 לאחרונה?",
+      "source_url": "https://www.kvish6.co.il/"
     },
     {
       "id": "bank_leumi",
@@ -155,7 +157,8 @@
       "context_he": "יש לכם עניין פתוח בבנק לאומי?",
       "unconfirmed_domains": [
         "leumicard.co.il"
-      ]
+      ],
+      "source_url": "https://www.leumi.co.il/Articles/9596"
     },
     {
       "id": "bank_hapoalim",
@@ -180,7 +183,8 @@
       "context_he": "יש לכם עניין פתוח בבנק הפועלים?",
       "unconfirmed_domains": [
         "poalim.co.il"
-      ]
+      ],
+      "source_url": "https://www.bankhapoalim.co.il/data-security-and-digital-scams/keep-your-bank-information"
     },
     {
       "id": "bit",
@@ -202,7 +206,7 @@
       "official_url": "https://www.bitpay.co.il",
       "app": "אפליקציית ביט",
       "verified": false,
-      "source": "TO VERIFY from the official site",
+      "source": "Bank Hapoalim's own site links the bit logo to www.bitpay.co.il (checked 2026-12-15), and bitpay.co.il names Bank Hapoalim as the operator, but neither page states the address as 'the official address'. TO VERIFY from a statement.",
       "context_he": "ביקשת או ביצעת העברה בביט?"
     },
     {
@@ -226,7 +230,8 @@
       "app": "",
       "verified": true,
       "source": "National Insurance's own site (btl.gov.il) and its warnings: real links always end in gov.il; sender name BituahLeumi. Other gov.il pages stay 'cannot verify'. Checked 2026-11-21.",
-      "context_he": "יש לכם עניין פתוח בביטוח הלאומי?"
+      "context_he": "יש לכם עניין פתוח בביטוח הלאומי?",
+      "source_url": "https://www.btl.gov.il/English%20Homepage/About/News/Pages/HodatAzhara.aspx"
     },
     {
       "id": "bank_discount",
@@ -286,9 +291,10 @@
       ],
       "official_url": "https://www.paypal.com",
       "app": "",
-      "verified": false,
-      "source": "TO VERIFY from the official site",
-      "context_he": "ביצעת לאחרונה קנייה או העברה בפייפאל?"
+      "verified": true,
+      "source": "PayPal's own security pages tell the customer to go to PayPal.com and log in instead of following a link in a message. Checked 2026-12-15.",
+      "context_he": "ביצעת לאחרונה קנייה או העברה בפייפאל?",
+      "source_url": "https://www.paypal.com/gd/security/suspicious-activity"
     },
     {
       "id": "tax_authority",
@@ -304,13 +310,11 @@
       "brand_tokens": [
         "taxes"
       ],
-      "domains": [
-        "gov.il"
-      ],
+      "domains": [],
       "official_url": "https://www.gov.il/he/departments/israel_tax_authority",
       "app": "",
       "verified": false,
-      "source": "TO VERIFY from the official site",
+      "source": "TO VERIFY from the official site. gov.il was removed from this entry (2026-12-15): it was shared with israel_police_fines and never reached, because the first entry that matches a domain wins. The Tax Authority's own address is still unconfirmed.",
       "context_he": "ציפיתם לדבר מרשות המסים?"
     },
     {
@@ -397,7 +401,7 @@
         "cal-online.co.il"
       ],
       "official_url": "https://www.cal-online.co.il",
-      "source": "Self-declared on the company site (llms.txt, read 2026-12-03); TO RE-CHECK on a security page"
+      "source": "Self-declared on the company site (llms.txt, read 2026-12-03); TO RE-CHECK on a security page (2026-12-15: the site presents itself as the company's, but a page cannot confirm its own address; still unconfirmed.)"
     },
     {
       "verified": false,
@@ -417,7 +421,7 @@
         "isracard.co.il"
       ],
       "official_url": "https://www.isracard.co.il",
-      "source": "Court notice 2023-12-26 refers to digital.isracard.co.il (partial); TO RE-CHECK directly"
+      "source": "Court notice 2023-12-26 refers to digital.isracard.co.il (partial); TO RE-CHECK directly (2026-12-15: the site presents itself as the company's, but a page cannot confirm its own address; still unconfirmed.)"
     },
     {
       "verified": false,
@@ -436,7 +440,7 @@
         "max.co.il"
       ],
       "official_url": "https://www.max.co.il",
-      "source": "Court notice 2023-12-26 only; weak, TO RE-CHECK directly"
+      "source": "Court notice 2023-12-26 only; weak, TO RE-CHECK directly (2026-12-15: the site presents itself as the company's, but a page cannot confirm its own address; still unconfirmed.)"
     }
   ],
   "shorteners": [

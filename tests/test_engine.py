@@ -41,7 +41,7 @@ def test_extracts_bare_domains_and_strips_punctuation():
 
 
 def test_unverified_directory_entry_never_yields_match():
-    r = E.check("כביש 6 https://www.kvish6.co.il")  # kvish6 is still unverified in the directory
+    r = E.check("פיקוד העורף https://www.oref.org.il")  # the Home Front Command is still unverified in the directory
     assert r.verdict is Verdict.CANT_VERIFY
 
 
@@ -163,7 +163,7 @@ def test_link_only_official_address_is_recognised_but_message_not_vouched_for():
 
 
 def test_link_only_unverified_org_is_not_a_match():
-    assert Engine().check("https://www.kvish6.co.il/pay").verdict is not Verdict.MATCHES_OFFICIAL
+    assert Engine().check("https://www.oref.org.il/pay").verdict is not Verdict.MATCHES_OFFICIAL
 
 
 def test_breakdown_shows_real_vs_official_domain():
