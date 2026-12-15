@@ -6,8 +6,10 @@ Runs the engine over eval/corpus.jsonl and writes three UTF-8 (with BOM) CSV fil
   summary.csv   ready-made counts by kind, category and verdict
 
 Standard library only. It does not change the engine, the corpus or the tests.
-The corpus is synthetic and was written by the project author, so these files describe what was tested,
-not real-world accuracy.
+The corpus is synthetic and was written by the project author, who also wrote the rules (some messages were
+added after a reviewer found them, and the engine was fixed until they passed). These files describe what was
+tested, not real-world accuracy. `expected` records the accepted result, so `is_correct` is true for every
+row by construction: do not show it as a score.
 
 Usage:  python tools/powerbi/export_eval.py [output_dir]      (default: tools/powerbi/out)
 """
@@ -35,11 +37,39 @@ NOTE_RULES = [
     ("raw IP address", r"ip address|ipv6"),
     ("hidden or odd characters", r"cyrillic|fullwidth|invisible|spread with spaces|digit used as a letter|'dot'|\(dot\)|letters mixed with digits"),
     ("official link with pressure", r"official (?:domain|link) (?:but|plus)|official link carries|pressures and asks|payment request is not a match|refund promise"),
-    ("unknown organization", r"unrelated organization|not in directory"),
+    ("unknown or unrelated organization", r"unrelated organization|not in directory"),
     ("official domain, redirect or path trick", r"open redirect|dot-dot|restricted|gov\.il is shared|shared, only|short parameter"),
-    ("shortener", r"shortener|short link"),
-    ("lookalike domain", r"lookalike|subdomain prefix|claims org, link elsewhere|brand lookalike|fine pattern|debt-message pattern"),
+    ("shortener", r"shorten|short link"),
+    ("official link with pressure", r"^the same without the quotation"),
+    ("no link (content only)", r"no link|without a link|without link|impersonation"),
+    ("lookalike domain", r"lookalike|subdomain prefix|claims org, link elsewhere|brand lookalike|fine pattern|debt-message pattern|'gift' campaign"),
 ]
+
+
+VERDICT_HE = {"dont_click": "אל תלחצו", "cant_verify": "לא ניתן לאמת", "matches_official": "תואם לאתר הרשמי", "not_applicable": "אין מה לבדוק"}
+VERDICT_ORDER = {"dont_click": 1, "cant_verify": 2, "matches_official": 3, "not_applicable": 4}
+SIGNAL_HE = {"urgency": "דחיפות", "threat": "איום", "credentials": "פרטי כניסה", "prize": "פרס", "payment": "תשלום",
+             "family": "בקשת כסף ממשפחה", "family_intro": "היכרות משפחתית", "staff": "נציג רשמי", "install": "התקנה", "qr": "קוד QR"}
+# category -> (Hebrew name, Hebrew group used for charts; groups keep every bar above one or two messages)
+CATEGORY_HE = {
+    "lookalike domain": ("דומיין מתחזה", "דומיין מתחזה"),
+    "@ trick": ("טריק @", "כתובת מוסווית"),
+    "punycode": ("punycode", "כתובת מוסווית"),
+    "raw IP address": ("כתובת IP", "כתובת מוסווית"),
+    "hidden or odd characters": ("תווים נסתרים או מוזרים", "כתובת מוסווית"),
+    "shortener": ("מקצר קישורים", "מקצר קישורים"),
+    "no link (content only)": ("בלי קישור", "בלי קישור, נתפס לפי תוכן"),
+    "QR lure": ("פיתוי QR", "בלי קישור, נתפס לפי תוכן"),
+    "official link with pressure": ("קישור רשמי עם לחץ", "קישור רשמי עם לחץ או הפניה"),
+    "official domain, redirect or path trick": ("דומיין רשמי עם הפניה או נתיב", "קישור רשמי עם לחץ או הפניה"),
+    "unknown or unrelated organization": ("גוף לא מוכר או דומיין של גוף אחר", "גוף לא מוכר או דומיין של גוף אחר"),
+    "legit: official address": ("לגיטימית: כתובת רשמית", "לגיטימית"),
+    "legit: cannot verify": ("לגיטימית: לא ניתן לאמת", "לגיטימית"),
+    "legit: nothing to check": ("לגיטימית: אין מה לבדוק", "לגיטימית"),
+}
+# s103-s106 were added after the product critic found them on 2026-12-15 (their notes do not all say so); see docs/PRD.md
+REVIEWER_IDS = {"s103", "s104", "s105", "s106"}
+BASIS_HE = {"link_and_signals": "קישור ותוכן", "link_only": "קישור בלבד", "signals_only": "תוכן בלבד", "neither": "אף אחד"}
 
 
 def load_corpus():
@@ -69,26 +99,29 @@ def link_type(result, engine):
 
 
 def categorize(row, result, ltype):
-    note = row["note"].lower()
+    """Returns (category, source): 'rule' if a note rule matched, 'fallback' if guessed from the engine's result."""
+    note = (row.get("note") or "").lower()
     if row["kind"] == "legit":
         if not result.applicable:
-            return "legit: nothing to check"
+            return "legit: nothing to check", "rule"
         if result.verdict is Verdict.MATCHES_OFFICIAL:
-            return "legit: official address"
-        return "legit: cannot verify"
+            return "legit: official address", "rule"
+        return "legit: cannot verify", "rule"
     for name, pattern in NOTE_RULES:
         if re.search(pattern, note):
-            return name
-    # fallback from what the engine saw, for corpus rows added later
-    if ltype == "none":
-        return "no link (content only)"
-    if ltype == "lookalike":
-        return "lookalike domain"
-    if ltype == "shortener":
-        return "shortener"
-    if ltype == "official":
-        return "official link with pressure"
-    return "unknown organization"
+            return name, "rule"
+    # fallback for corpus rows added later; the export warns about each one
+    guess = {"none": "no link (content only)", "lookalike": "lookalike domain", "shortener": "shortener",
+             "official": "official link with pressure"}.get(ltype, "unknown or unrelated organization")
+    return guess, "fallback"
+
+
+def evidence_basis(has_link, has_signals):
+    if has_link and has_signals:
+        return "link_and_signals"
+    if has_link:
+        return "link_only"
+    return "signals_only" if has_signals else "neither"
 
 
 def main():
@@ -99,32 +132,56 @@ def main():
 
     rows = []
     sig_rows = []
+    fallback_ids = []
     for r in load_corpus():
         res = engine.check(r["text"])
         verdict = res.verdict.value if res.applicable else "not_applicable"
         ltype = link_type(res, engine)
-        correct = verdict == r["expected"]
+        note = r.get("note") or ""
+        category, cat_source = categorize(r, res, ltype)
+        if cat_source == "fallback":
+            fallback_ids.append(r["id"])
+        cat_he, group_he = CATEGORY_HE[category]
+        signals = list(dict.fromkeys(res.signal_ids))  # one row per (message, signal)
+        basis = evidence_basis(bool(res.links), bool(signals))
+        alert = bool(should_alert(res))
         rows.append({
             "id": r["id"],
             "kind": r["kind"],
-            "category": categorize(r, res, ltype),
+            "origin": "reviewer" if (r["id"] in REVIEWER_IDS or re.search(r"critic|reviewer|red-team", note, re.I)) else "author",
+            "category": category,
+            "category_source": cat_source,
+            "category_he": cat_he,
+            "category_group_he": group_he,
             "text": r["text"],
             "expected": r["expected"],
             "actual_verdict": verdict,
-            "is_correct": str(correct).lower(),
-            "alert": str(bool(should_alert(res))).lower(),
+            "verdict_he": VERDICT_HE[verdict],
+            "verdict_order": VERDICT_ORDER[verdict],
+            "is_correct": str(verdict == r["expected"]).lower(),
+            "alert": str(alert).lower(),
+            "alert_he": "מתריע" if alert else "שקט",
             "alert_chat_policy": str(bool(should_alert(res, strict=True))).lower(),
             "organization_named": str(bool(res.claimed_orgs)).lower(),
             "organizations": ";".join(res.claimed_orgs),
             "has_link": str(bool(res.links)).lower(),
             "link_type": ltype,
-            "signals": ";".join(res.signal_ids),
+            "evidence_basis": basis,
+            "evidence_basis_he": BASIS_HE[basis],
+            "signals": ";".join(signals),
             "reasons": " | ".join(res.reasons_he),
-            "note": r["note"],
+            "note": note,
         })
-        for sid in res.signal_ids:
+        for sid in signals:
             meta = sig_meta.get(sid, {})
-            sig_rows.append({"id": r["id"], "signal": sid, "signal_kind": meta.get("kind", ""), "signal_weight": meta.get("weight", "")})
+            sig_rows.append({"id": r["id"], "signal": sid, "signal_he": SIGNAL_HE.get(sid, sid),
+                             "signal_kind": meta.get("kind", ""), "signal_weight": meta.get("weight", "")})
+
+    # self-checks: fail loudly instead of writing numbers that do not add up
+    assert rows, "the corpus is empty"
+    assert len({r["id"] for r in rows}) == len(rows), "duplicate message ids in the corpus"
+    assert len(sig_rows) == sum(len([x for x in r["signals"].split(";") if x]) for r in rows), "signal rows do not match the messages"
+    assert all(r["category"] and r["verdict_he"] for r in rows), "a row has no category or verdict"
 
     def write(name, fields, data):
         with open(out / name, "w", encoding="utf-8-sig", newline="") as f:  # utf-8-sig = UTF-8 with BOM
@@ -133,7 +190,7 @@ def main():
             w.writerows(data)
 
     write("messages.csv", list(rows[0].keys()), rows)
-    write("signals.csv", ["id", "signal", "signal_kind", "signal_weight"], sig_rows)
+    write("signals.csv", ["id", "signal", "signal_he", "signal_kind", "signal_weight"], sig_rows)
 
     summary = []
     by_kind = Counter((r["kind"], r["actual_verdict"]) for r in rows)
@@ -149,6 +206,9 @@ def main():
 
     kinds = Counter(r["kind"] for r in rows)
     print(f"wrote {len(rows)} messages ({kinds['scam']} scam, {kinds['legit']} legit), {len(sig_rows)} signal rows to {out}")
+    if fallback_ids:
+        print("WARNING: no note rule matched these rows, so their category was guessed from the engine's result "
+              "(category_source = fallback). Check them or add a rule: " + ", ".join(fallback_ids), file=sys.stderr)
 
 
 if __name__ == "__main__":

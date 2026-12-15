@@ -1,7 +1,14 @@
 # ערכת נתונים ל-Power BI: תוצאות ההערכה של שומר
 
 > **קראו קודם: מה הלוח הזה מציג ומה לא.**
-> הקורפוס (`eval/corpus.jsonl`) **סינתטי**: את ההודעות כתב בונה הפרויקט, בהשראת דוגמאות שפורסמו, ולא נאספו הודעות אמיתיות. את כללי המנוע כתב אותו אדם, ולכן הלוח מראה **מה נבדק ומה המנוע החזיר על מה שנבדק**, ולא דיוק אמיתי. אין כאן אחוז זיהוי של הונאות בעולם, ואסור לצטט אחד מהמספרים כ"דיוק של שומר". הלוח הוא בדיקת רגרסיה מוצגת, לא מחקר.
+>
+> - הקורפוס (`eval/corpus.jsonl`) **סינתטי**, ו**גם הכללים של המנוע נכתבו על ידי אותו אדם** שכתב את ההודעות. אין כאן הודעות אמיתיות.
+> - חלק מההודעות (11 מתוך 67, עמודה `origin = reviewer`) נוספו אחרי שמבקר מצא אותן, והמנוע תוקן עד שעברו. לכן **"0 הונאות שעברו כרשמיות" הוא תוצאה של כוונון** ולא ממצא עצמאי.
+> - `expected` נקבע אחרי שהמנוע הורץ, ומשקף את התוצאה המקובלת (כולל פערים מוכרים, כמו 13 הונאות שמסומנות `cant_verify`). לכן `is_correct` הוא `true` בכל 67 השורות **מעצם הבנייה**. אל תציגו אותו כמדד הצלחה.
+> - כשלים מוכרים לא נמצאים בקורפוס ולכן לא בלוח: ב-`docs/PRD.md` (סעיף Current status) מתועד שהודעות לגיטימיות מסוימות עדיין מקבלות "אל תלחצו" (כרטיסי מכבי תל אביב, taxes.com, בקשת כסף מאדם אמיתי). **"0 מתוך 12" בלגיטימיות הוא מה שהקורפוס מכיל, לא מצב העולם.**
+> - לכן הלוח מראה **מה נבדק ומה המנוע החזיר**, ולא דיוק. אל תכתבו "דיוק", "אחוז זיהוי" או "recall" לידו. ב-`docs/PRD.md` מצוין ש-0 מתוך 45 עדיין עקבי עם שיעור החמצה אמיתי של כ-7%, ושאין בקורפוס די הודעות לגיטימיות כדי להעריך שיעור התראות שווא.
+
+מדריך הבנייה צעד אחר צעד נמצא ב-[`BUILD.md`](BUILD.md).
 
 ## 1. יצירת הקבצים
 
@@ -10,11 +17,11 @@ python tools/powerbi/export_eval.py            # כותב ל-tools/powerbi/out/
 python tools/powerbi/export_eval.py my_folder  # או לתיקייה אחרת
 ```
 
-הסקריפט משתמש בספרייה הסטנדרטית של Python בלבד, מריץ את המנוע על הקורפוס ולא משנה את המנוע, הקורפוס או הבדיקות. הקבצים נכתבים בקידוד UTF-8 עם BOM כדי שהעברית תיפתח נכון. תיקיית `out/` לא נשמרת ב-git; מייצרים אותה מחדש בכל פעם.
+הסקריפט משתמש בספרייה הסטנדרטית של Python בלבד, מריץ את המנוע על הקורפוס ולא משנה את המנוע, הקורפוס או הבדיקות. הקבצים נכתבים בקידוד UTF-8 עם BOM כדי שהעברית תיפתח נכון. התיקייה `out/` לא נשמרת ב-git.
 
-אפשר לייצא מחדש בכל שינוי בקורפוס או במנוע, ואז ב-Power BI Desktop ללחוץ **Refresh**.
+הסקריפט בודק את עצמו (מזהים כפולים, שורות אותות שלא מסתכמות, שורה בלי קטגוריה) ומדפיס אזהרה לכל הודעה חדשה בקורפוס שלא תאמה אף כלל קטגוריה (`category_source = fallback`). אם הקורפוס יגדל, **המספרים במסמך הזה צריכים עדכון**; הרצת הסקריפט והשוואה לטבלה בסעיף 4 היא הבדיקה.
 
-המספרים בגרסה הנוכחית (חייבים להתאים ל-`docs/EVIDENCE.md`): **67 הודעות, 45 הונאות (`scam`), 22 לגיטימיות (`legit`)**. אם הקורפוס יגדל, המספרים כאן יצטרכו עדכון.
+המספרים בגרסה הנוכחית (תואמים ל-`docs/EVIDENCE.md`): **67 הודעות, 45 הונאות (`scam`), 22 לגיטימיות (`legit`)**.
 
 ## 2. מילון נתונים
 
@@ -22,29 +29,37 @@ python tools/powerbi/export_eval.py my_folder  # או לתיקייה אחרת
 
 | עמודה | משמעות | ערכים אפשריים |
 |---|---|---|
-| `id` | מזהה ההודעה בקורפוס (מפתח) | `s01`, `l05`, `e03`... |
-| `kind` | מה כותב הקורפוס אמר שההודעה היא | `scam`, `legit` |
-| `category` | סוג ההודעה, מקובץ מתוך ה-`note` בכללים בסקריפט (ראו הערה למטה) | להונאות: `lookalike domain`, `@ trick`, `punycode`, `raw IP address`, `hidden or odd characters`, `shortener`, `no link (content only)`, `QR lure`, `official link with pressure`, `official domain, redirect or path trick`, `unknown organization`. ללגיטימיות: `legit: official address`, `legit: cannot verify`, `legit: nothing to check` |
-| `text` | טקסט ההודעה (סינתטי) | טקסט חופשי, עברית או אנגלית |
-| `expected` | מה הקורפוס מצפה שהמנוע יחזיר | `dont_click`, `matches_official`, `cant_verify`, `not_applicable` |
-| `actual_verdict` | מה המנוע החזיר | `dont_click`, `matches_official`, `cant_verify`, `not_applicable` (ראו הערה) |
-| `is_correct` | האם `actual_verdict` שווה ל-`expected` | `true`, `false` |
+| `id` | מזהה ההודעה (מפתח, טקסט) | `s01`, `l05`, `e03`... |
+| `kind` | מה הקורפוס אומר שההודעה היא | `scam`, `legit` |
+| `origin` | מי הכניס את ההודעה: הכותב, או מבקר שמצא אותה אחרי שהמנוע כבר נכתב (לפי הערת הקורפוס ו-PRD) | `author`, `reviewer` |
+| `category` | סוג ההודעה, מקובץ מתוך `note` בכללים בסקריפט. **קיבוץ לתצוגה של הכותב, לא תוצאה של המנוע** | להונאות: `lookalike domain`, `@ trick`, `punycode`, `raw IP address`, `hidden or odd characters`, `shortener`, `no link (content only)`, `QR lure`, `official link with pressure`, `official domain, redirect or path trick`, `unknown or unrelated organization`. ללגיטימיות: `legit: official address`, `legit: cannot verify`, `legit: nothing to check` (נגזרות מהפסק, לכן אל תציגו אותן בגרף) |
+| `category_source` | איך נקבעה הקטגוריה | `rule` (כלל על ההערה), `fallback` (ניחוש מתוצאת המנוע, יש לבדוק) |
+| `category_he` | שם הקטגוריה בעברית | טקסט |
+| `category_group_he` | קיבוץ ל-6 קבוצות בעברית (כדי שלא יהיו עמודות של הודעה אחת) | `דומיין מתחזה`, `כתובת מוסווית`, `מקצר קישורים`, `בלי קישור, נתפס לפי תוכן`, `קישור רשמי עם לחץ או הפניה`, `גוף לא מוכר או דומיין של גוף אחר`, `לגיטימית` |
+| `text` | טקסט ההודעה (סינתטי) | טקסט חופשי |
+| `expected` | התוצאה שהקורפוס רושם (ראו האזהרה למעלה) | `dont_click`, `matches_official`, `cant_verify`, `not_applicable` |
+| `actual_verdict` | מה המנוע החזיר | אותם ארבעה ערכים (ראו הערה) |
+| `verdict_he` | הפסק בעברית | `אל תלחצו`, `לא ניתן לאמת`, `תואם לאתר הרשמי`, `אין מה לבדוק` |
+| `verdict_order` | מספר למיון הפסקים | 1 עד 4 |
+| `is_correct` | `actual_verdict` שווה ל-`expected`. **תמיד `true` בבנייה** | `true`, `false` |
 | `alert` | האם הסוכן שברקע היה מתריע, לפי מדיניות ה-SMS | `true`, `false` |
-| `alert_chat_policy` | אותו דבר לפי מדיניות אפליקציות צ'אט (מחמירה יותר) | `true`, `false` |
+| `alert_he` | אותו דבר בעברית | `מתריע`, `שקט` |
+| `alert_chat_policy` | התראה לפי מדיניות אפליקציות צ'אט (מחמירה יותר) | `true`, `false` |
 | `organization_named` | האם ההודעה מזכירה גוף מהספרייה | `true`, `false` |
-| `organizations` | מזהי הגופים שהוזכרו, מופרדים בנקודה-פסיק | `israel_post`, ... או ריק |
-| `has_link` | האם ההודעה מכילה קישור | `true`, `false` |
-| `link_type` | סוג הקישור החמור ביותר בהודעה (ראו הערה) | `official`, `lookalike`, `shortener`, `other`, `none` |
-| `signals` | אותות תוכן שהופעלו, מופרדים בנקודה-פסיק | `urgency`, `threat`, `credentials`, `prize`, `payment`, `family`, `family_intro`, `staff`, `install`, `qr` או ריק |
+| `organizations` | מזהי הגופים, מופרדים בנקודה-פסיק | `israel_post`... או ריק |
+| `has_link` | האם יש קישור | `true`, `false` |
+| `link_type` | סוג הקישור החמור ביותר בהודעה | `official`, `lookalike`, `shortener`, `other`, `none` |
+| `evidence_basis` | על מה ההכרעה יכלה להישען: קישור, אותות תוכן, שניהם או אף אחד | `link_and_signals`, `link_only`, `signals_only`, `neither` |
+| `evidence_basis_he` | אותו דבר בעברית | `קישור ותוכן`, `קישור בלבד`, `תוכן בלבד`, `אף אחד` |
+| `signals` | אותות תוכן שהופעלו, מופרדים בנקודה-פסיק | `urgency`, `threat`, `credentials`, `prize`, `payment`, `family`, `family_intro`, `staff`, `qr` (גם `install` מוגדר בספרייה, אבל לא מופיע באף הודעה בקורפוס) |
 | `reasons` | ההסברים של המנוע בעברית, מופרדים ב-`\|` | טקסט |
-| `note` | הערת בונה הקורפוס על ההודעה | טקסט באנגלית |
+| `note` | הערת בונה הקורפוס | טקסט באנגלית |
 
 **הערות חשובות:**
 
-- `actual_verdict = not_applicable`: ההודעה לא כוללת קישור או גוף לבדיקה (למשל קוד חד-פעמי). המנוע מחזיר בה במקרה כזה "לא ניתן לאמת" עם `applicable=false`; כדי שלא תיספר כ"לא הצלחנו לבדוק", הסקריפט מסמן אותה `not_applicable`. זו הצגה בסקריפט הייצוא בלבד, ולא שינוי במנוע.
-- `link_type`: `official` הוא קישור שהמנוע אישר כתואם לכתובת הרשמית; `lookalike` הוא קישור שהמנוע סימן "אל תלחצו"; `shortener` הוא מקצר קישורים; `other` הוא קישור שלא אושר ולא נפסל (למשל חנות אפליקציות, גוף לא מאומת, או כתובת רשמית עם הפניה). כשיש כמה קישורים נבחר החמור ביותר.
-- `category` מושפעת מהערות כתובות ביד. זה קיבוץ לצורך תצוגה, ולא תוצאה של המנוע. אם מוסיפים שורות חדשות לקורפוס, כדאי לבדוק שהקטגוריה הגיונית.
-- `alert` הוא מה שהסוכן היה עושה, ולא מה שהמנוע "חושב". הודעה יכולה להיות `cant_verify` ועדיין לעורר התראה, כשהיא מזכירה גוף ידוע וקישור.
+- `actual_verdict = not_applicable`: אין בהודעה קישור או גוף לבדיקה (למשל קוד חד-פעמי). המנוע מחזיר בה "לא ניתן לאמת" עם `applicable=false`; כדי שלא תיספר כ"לא הצלחנו לבדוק", הסקריפט מסמן אותה `not_applicable`. זו הצגה בסקריפט הייצוא בלבד, לא שינוי במנוע.
+- `link_type`: `official` = המנוע אישר שהכתובת תואמת לרשמית; `lookalike` = המנוע סימן "אל תלחצו"; `shortener` = מקצר קישורים; `other` = לא אושר ולא נפסל (חנות אפליקציות, גוף לא מאומת, או כתובת רשמית עם הפניה). כשיש כמה קישורים נבחר החמור ביותר.
+- `alert` הוא מה שהסוכן היה עושה, לא מה שהמנוע "חושב". הודעה `cant_verify` יכולה לעורר התראה, כשהיא מזכירה גוף ידוע וקישור.
 
 ### `signals.csv` (שורה לכל זוג הודעה-אות)
 
@@ -52,77 +67,68 @@ python tools/powerbi/export_eval.py my_folder  # או לתיקייה אחרת
 |---|---|
 | `id` | מזהה ההודעה (מצביע ל-`messages[id]`) |
 | `signal` | מזהה האות, למשל `urgency` |
+| `signal_he` | שם האות בעברית (`דחיפות`, `איום`, `פרטי כניסה`, `פרס`, `תשלום`, `בקשת כסף ממשפחה`, `היכרות משפחתית`, `נציג רשמי`, `קוד QR`) |
 | `signal_kind` | קבוצת האות בספרייה: `pressure`, `money`, `impersonation` |
 | `signal_weight` | המשקל של האות בספרייה (1 עד 3) |
 
-הודעה בלי אותות לא מופיעה בקובץ הזה. אות מופיע פעם אחת לכל הודעה.
+הודעה בלי אותות לא מופיעה בקובץ. אות מופיע פעם אחת לכל הודעה (הסקריפט מבטיח זאת).
 
 ### `summary.csv` (ספירות מוכנות)
 
-| עמודה | משמעות |
-|---|---|
-| `grouping` | `kind_by_verdict`, `category_by_verdict`, או `kind_by_alert:true` / `kind_by_alert:false` |
-| `kind` | `scam` / `legit` |
-| `category` | הקטגוריה (ריק בקיבוץ לפי kind) |
-| `actual_verdict` | הפסק (ריק בקיבוץ התראות) |
-| `messages` | מספר ההודעות |
-
-הקובץ נוח לבדיקה מהירה ולמי שרוצה גרף בלי DAX. בלוח עצמו עדיף לחשב ממודל `messages`, כך שהמספרים מתעדכנים יחד.
+עמודות: `grouping` (`kind_by_verdict`, `category_by_verdict`, `kind_by_alert:true`, `kind_by_alert:false`), `kind`, `category`, `actual_verdict`, `messages`. נוח לבדיקה מהירה. בלוח עדיף לחשב מ-`messages`, כדי שהכול יתעדכן יחד. אפשר לדלג עליו.
 
 ## 3. מודל נתונים מוצע
 
 - טבלת עובדות: `messages` (מפתח: `id`).
 - טבלה משנית: `signals` (עמודת `id` אינה ייחודית).
-- קשר: `messages[id]` **אחד** ל-`signals[id]` **רבים**, כיוון הסינון מ-`messages` אל `signals`.
-- `summary.csv`: טבלה עצמאית בלי קשר. אפשר לדלג עליה.
+- קשר: `messages[id]` **אחד** ל-`signals[id]` **רבים**, כיוון סינון יחיד מ-`messages` אל `signals`.
+- `summary.csv`: טבלה עצמאית בלי קשר.
 
-חשוב: לא לספור הודעות מתוך `signals`. הודעה עם שלושה אותות מופיעה שלוש פעמים. כדי לדעת כמה הודעות הופעל בהן אות, סופרים `DISTINCTCOUNT(signals[id])` או סופרים שורות ב-`messages` אחרי סינון.
+אל תספרו הודעות מתוך `signals`. הודעה עם שלושה אותות מופיעה שלוש פעמים. כדי לדעת בכמה הודעות הופיע אות, השתמשו ב-`DISTINCTCOUNT(signals[id])`.
 
 ## 4. מדדי DAX להעתקה
 
-ב-Power BI Desktop: לחיצה ימנית על טבלת `messages`, **New measure**, והדבקה. אם העמודות `alert` ו-`is_correct` נטענו כטקסט, שנו את הסוג ל-**True/False** ב-Power Query (ראו שלב 3 בסעיף 6); בלעדיו התנאים `= TRUE()` לא יעבדו.
+ב-Power BI Desktop: **New measure** (לא New column) על טבלת `messages`, והדבקה. עמודות `alert`, `alert_chat_policy`, `is_correct` צריכות להיות מסוג **True/False** (שלב 3 ב-`BUILD.md`). `COALESCE` מבטיח שכרטיס יציג `0` ולא ריק.
 
 ```dax
 Total Messages = COUNTROWS(messages)
 
-Scam Messages = CALCULATE([Total Messages], messages[kind] = "scam")
+Scam Messages = COALESCE(CALCULATE([Total Messages], messages[kind] = "scam"), 0)
 
-Legit Messages = CALCULATE([Total Messages], messages[kind] = "legit")
+Legit Messages = COALESCE(CALCULATE([Total Messages], messages[kind] = "legit"), 0)
 
 Legit Applicable =
-CALCULATE([Total Messages], messages[kind] = "legit", messages[actual_verdict] <> "not_applicable")
+COALESCE(CALCULATE([Total Messages], messages[kind] = "legit", messages[actual_verdict] <> "not_applicable"), 0)
 
 Scams Dont Click =
-CALCULATE([Total Messages], messages[kind] = "scam", messages[actual_verdict] = "dont_click")
+COALESCE(CALCULATE([Total Messages], messages[kind] = "scam", messages[actual_verdict] = "dont_click"), 0)
 
 Scams Cant Verify =
-CALCULATE([Total Messages], messages[kind] = "scam", messages[actual_verdict] = "cant_verify")
+COALESCE(CALCULATE([Total Messages], messages[kind] = "scam", messages[actual_verdict] = "cant_verify"), 0)
 
 Scams Passed As Official =
-CALCULATE([Total Messages], messages[kind] = "scam", messages[actual_verdict] = "matches_official")
+COALESCE(CALCULATE([Total Messages], messages[kind] = "scam", messages[actual_verdict] = "matches_official"), 0)
+
+Scams Without Alert =
+COALESCE(CALCULATE([Total Messages], messages[kind] = "scam", messages[alert] = FALSE()), 0)
 
 Legit Told Dont Click =
-CALCULATE([Total Messages], messages[kind] = "legit", messages[actual_verdict] = "dont_click")
+COALESCE(CALCULATE([Total Messages], messages[kind] = "legit", messages[actual_verdict] = "dont_click"), 0)
 
 Legit Cant Verify =
-CALCULATE([Total Messages], messages[kind] = "legit", messages[actual_verdict] = "cant_verify")
+COALESCE(CALCULATE([Total Messages], messages[kind] = "legit", messages[actual_verdict] = "cant_verify"), 0)
 
-Legit Alerts =
-CALCULATE([Total Messages], messages[kind] = "legit", messages[alert] = TRUE())
+Legit With Alert =
+COALESCE(CALCULATE([Total Messages], messages[kind] = "legit", messages[alert] = TRUE()), 0)
 
-Scams With Alert =
-CALCULATE([Total Messages], messages[kind] = "scam", messages[alert] = TRUE())
-
-Scams Dont Click % = DIVIDE([Scams Dont Click], [Scam Messages])
-Scams Cant Verify % = DIVIDE([Scams Cant Verify], [Scam Messages])
-Scams Passed As Official % = DIVIDE([Scams Passed As Official], [Scam Messages])
-Legit Told Dont Click % = DIVIDE([Legit Told Dont Click], [Legit Applicable])
-Legit Cant Verify % = DIVIDE([Legit Cant Verify], [Legit Applicable])
-Legit Alerts % = DIVIDE([Legit Alerts], [Legit Messages])
-Scams With Alert % = DIVIDE([Scams With Alert], [Scam Messages])
+Scams Dont Click Share = DIVIDE([Scams Dont Click], [Scam Messages])
+Legit Cant Verify Share = DIVIDE([Legit Cant Verify], [Legit Applicable])
+Legit With Alert Share = DIVIDE([Legit With Alert], [Legit Applicable])
 
 Messages With Signal = DISTINCTCOUNT(signals[id])
 ```
+
+המכנה של מדדי הלגיטימיות הוא **`Legit Applicable` (12)**, כלומר הלגיטימיות שיש בהן קישור או גוף. 10 לגיטימיות אינן ניתנות לבדיקה ואינן יכולות לקבל "אל תלחצו", ולכן אין טעם למנות אותן במכנה. הציגו תמיד **"x מתוך y"** ולא רק אחוז. ב-PRD כתוב "3 מתוך 22" עבור אותו מספר התראות, עם מכנה רחב יותר.
 
 **ערכים צפויים בגרסה הנוכחית** (לבדיקה שהמודל נטען נכון):
 
@@ -130,57 +136,52 @@ Messages With Signal = DISTINCTCOUNT(signals[id])
 |---|---|
 | Total Messages | 67 |
 | Scam Messages / Legit Messages | 45 / 22 |
-| Scams Dont Click | 32 (71.1%) |
-| Scams Cant Verify | 13 (28.9%) |
-| Scams Passed As Official | **0** |
-| Legit Applicable | 12 (עוד 10 לגיטימיות ללא מה לבדוק) |
-| Legit Told Dont Click | 0 |
-| Legit Cant Verify | 6 מתוך 12 (50%) |
-| Legit Alerts | 3 מתוך 22 |
-| Scams With Alert (מדיניות SMS) | 43 מתוך 45 |
-
-האחוזים מחושבים על הקורפוס שנכתב על ידי הכותב, ולכן **0 הונאות שעברו כרשמיות הוא בדיקת רגרסיה**: במהלך הפיתוח נמצאו בעבר הודעות כאלה, ותוקנו, ואז נוספו לקורפוס. הקורפוס מכיל גם את מה שכבר תוקן, לא רק מקרים שהמנוע לא ראה.
+| Scams Dont Click | 32 מתוך 45 |
+| Scams Cant Verify | 13 מתוך 45 |
+| Scams Passed As Official | 0 (ראו האזהרה: כוונון) |
+| Scams Without Alert | 2 (`s14`, `s16`) |
+| Legit Applicable | 12 |
+| Legit Told Dont Click | 0 מתוך 12 (הכשלים המוכרים אינם בקורפוס) |
+| Legit Cant Verify | 6 מתוך 12 |
+| Legit With Alert | 3 מתוך 12 (`l04`, `l09`, `l11`, כולן `cant_verify`) |
 
 ## 5. תכנון הדף: ארבע ויזואליזציות
 
-**1. שורת כרטיסי KPI.** הכרטיסים: `Total Messages`, `Scams Dont Click %`, `Scams Cant Verify %`, `Scams Passed As Official` (צריך להיות 0), `Legit Cant Verify %`, `Legit Alerts`. מתחת לשורה טקסט קבוע וקריא: "קורפוס סינתטי, נכתב על ידי יוצר הפרויקט. הלוח מציג מה נבדק, לא דיוק בעולם האמיתי."
+**עיקרון:** כל ויזואל נפתח בכותרת שהיא משפט תובנה, ולא בשם נתונים. החולשות באות לפני ההצלחות. תיבת גילוי נאות אחת קבועה בתחתית הדף (חובה): "הקורפוס סינתטי, והכללים והקורפוס נכתבו על ידי אותו אדם. הלוח מראה מה נבדק, לא דיוק בעולם האמיתי."
 
-**2. עמודות מוערמות (Stacked bar) לפי קטגוריה ופסק.** ציר: `category` (רק `kind = scam`, סינון בחלונית הפילטרים). ערכים: `Total Messages`. מקרא: `actual_verdict`. התובנה: איפה המנוע חוסם ("אל תלחצו") ואיפה הוא רק אומר "לא ניתן לאמת". בקטגוריות `official link with pressure` ו-`official domain, redirect or path trick` כל ההודעות הן `cant_verify`, ולא `dont_click`. זה הכיוון הבטוח (לא "רשמי"), אבל זה לא חסימה.
+**1. שורת 4 כרטיסים** (הציגו "x מתוך y", לא אחוזים עשרוניים), לפי הסדר הזה:
+- `Scams Without Alert`: "2 מתוך 45 הונאות לא יעוררו התראה ב-SMS".
+- `Scams Cant Verify`: "13 מתוך 45 הונאות קיבלו רק 'לא ניתן לאמת'".
+- `Scams Dont Click`: "32 מתוך 45 נחסמו".
+- `Scams Passed As Official`: "0 מתוך 45, בקורפוס שכוונן לכך" (לא להציג כהישג בלי ההערה).
 
-**3. מטריצה של אות מול סוג.** שורות: `signals[signal]`. עמודות: `messages[kind]`. ערכים: `Messages With Signal`. התובנה: אילו אותות מופיעים רק בהונאות ואילו גם בלגיטימיות (למשל `qr` ו-`family_intro` מופיעים גם בהודעה לגיטימית אחת, ולכן לא מעוררים התראה לבדם). שימו לב: ל-14 מתוך 45 ההונאות אין שום אות תוכן (הן נתפסות לפי הקישור), ולכן המטריצה לא מראה אותן.
+**2. הונאות מול לגיטימיות לפי פסק.** עמודות מוערמות אופקיות, ציר `kind` (שתי שורות), מקרא `verdict_he`, ערך `Total Messages` כמספר מוחלט בתוך כל קטע (לא 100%). כותרת: "חצי מההודעות הלגיטימיות שניתן לבדוק קיבלו 'לא ניתן לאמת'". הוסיפו מתחת: "6 מתוך 12; 3 מתוך 12 גם עוררו התראה; 10 הודעות לגיטימיות לא ניתנות לבדיקה".
 
-**4. טבלה: הודעות שלא נתפסו כ-`dont_click` וגם לגיטימיות שעוררו התראה.** שתי טבלאות קטנות, או טבלה אחת עם פילטר. הראשונה: `kind = scam` ו-`actual_verdict <> dont_click` (13 שורות). עמודות: `id`, `category`, `text`, `actual_verdict`, `alert`, `reasons`. השנייה: `kind = legit` ו-`alert = TRUE` (3 שורות: `l04`, `l09`, `l11`, כולן `cant_verify`). זה החלק החשוב לגילוי נאות: מה לא עובד טוב ומה גורם לחיכוך.
+**3. הונאות לפי קבוצה.** עמודות מוערמות אופקיות, ציר `category_group_he` (הונאות בלבד, סינון ברמת הוויזואל), מקרא `verdict_he`, מספרים מוחלטים. כותרת: "רוב ההונאות שקיבלו רק 'לא ניתן לאמת' הן עם קישור רשמי". הערה מתחת: "בכל קבוצה בין 2 ל-11 הודעות; אל תפרשו אחוזים לפי קבוצה". הקבוצה "קישור רשמי עם לחץ או הפניה" (10 הודעות) כולה `cant_verify`, וזה הסבר רוב ה-13.
 
-**כיוון לתובנות לכתיבה (בלי לנפח):**
+**4. טבלה: 13 ההונאות שלא נחסמו.** סינון: `kind = scam` ו-`actual_verdict <> dont_click`. עמודות: `id`, `category_he`, `verdict_he`, `alert_he`, `reasons` (12pt, Word wrap). כותרת: "13 הונאות שלא נחסמו, ומה המנוע אמר עליהן".
 
-- שום הונאה בקורפוס לא הוחזרה כ"רשמית", ו-32 מתוך 45 נחסמו. זה מה שהקורפוס בדק, וזה לא אחוז זיהוי.
-- 13 הונאות קיבלו רק "לא ניתן לאמת". ב-`alert` לפי מדיניות SMS, 43 מתוך 45 מעוררות התראה; שתי ההונאות שלא (`s14`, `s16`) לא יעוררו התראה.
-- מבין 12 הודעות לגיטימיות שיש בהן מה לבדוק, 6 קיבלו "לא ניתן לאמת" ו-3 גם עוררו התראה. אפס "אל תלחצו" שגוי. זה חיכוך אמיתי שהמוצר מקבל בכוונה, כי המנוע לא מכריז "בטוח".
-- בלי ההערות האלה הלוח נראה טוב מדי. מומלץ להשאיר אותן בגלוי בדף.
+**תוספות אופציונליות:**
+- **"על מה ההכרעה נשענה":** עמודות לפי `evidence_basis_he` ו-`verdict_he`, הונאות בלבד. ב-14 מתוך 45 ההונאות אין אות תוכן והכרעת המנוע נשענת על הקישור בלבד (8 נחסמו, 6 `cant_verify`). זו חלופה טובה למטריצת אותות.
+- **אותות:** גרף עמודות מקובץ (`signal_he` מול `kind`). אין בלגיטימיות הודעות עם `urgency`, `payment` או `threat`, ולכן הגרף **לא מראה** כמה האותות מבדילים בעולם האמיתי, רק מה יש בקורפוס. `qr` ו-`family_intro` מופיעים בכל אחד בהודעה לגיטימית אחת, וההודעות שקטות.
+- **מדיניות:** slicer על `alert` מול `alert_chat_policy`. אותו מנוע, שני סיפי רגישות: 43 מתוך 45 הונאות מתריעות במדיניות SMS ו-22 מתוך 45 במדיניות הצ'אט.
 
-## 6. בנייה צעד אחר צעד ב-Power BI Desktop
+**מה לא לבנות:** גרף לפי `category` ללגיטימיות (נגזרת מהפסק, לכן מעגלית), כרטיס `is_correct`, וכל כרטיס שנקרא "דיוק".
 
-1. **ייצוא:** `python tools/powerbi/export_eval.py` ובדקו שנוצרו `messages.csv`, `signals.csv`, `summary.csv` בתיקייה `tools/powerbi/out`.
-2. **טעינה:** ב-Power BI Desktop: **Home → Get data → Text/CSV**. בחרו `messages.csv`. בחלון הטעינה ודאו ש-**File Origin** הוא `65001: Unicode (UTF-8)` והעברית נראית תקין. לחצו **Transform Data**. חזרו על הפעולה עבור `signals.csv` (ואפשר גם `summary.csv`).
-3. **סוגי עמודות (ב-Power Query):** ב-`messages`: `alert`, `alert_chat_policy`, `is_correct`, `organization_named`, `has_link` לסוג **True/False**; `signal_weight` ב-`signals` למספר שלם. לחצו **Close & Apply**.
-4. **קשר:** בתצוגת **Model** גררו `messages[id]` אל `signals[id]`. ודאו: **One to many**, כיוון סינון **Single** מ-`messages`.
-5. **מדדים:** העתיקו את מדדי ה-DAX מסעיף 4 (New measure). השוו לטבלת הערכים הצפויים.
-6. **הדף:** הוסיפו ארבע ויזואליזציות מסעיף 5. אם הכותרות בעברית, בדקו יישור לימין בכותרות ובטבלה (**Format → Title / Values**). בחרו פונט שתומך בעברית. טקסט ההודעה בעברית עלול להישבר בטבלה, ולכן הגדילו את רוחב העמודה.
-7. **הערת גילוי נאות:** הוסיפו תיבת טקסט בולטת בדף: "הקורפוס סינתטי ונכתב על ידי יוצר הפרויקט. הלוח מציג מה נבדק ולא דיוק אמיתי."
-8. **שמירה:** **File → Save as** קובץ `.pbix`. אל תוסיפו את הקובץ ל-git בלי לבדוק שהוא קטן ושאין בו נתונים אחרים (הקורפוס סינתטי, אבל תבדקו).
+## 6. ניסוח מוצע לתיק עבודות
 
-### פרסום או צילום מסך
+**לפני שיש לוח וצילום**, אל תכתבו "בניתי לוח". אפשר:
 
-- **צילום מסך:** הדרך הפשוטה והבטוחה. אפשר גם **File → Export → Export to PDF** (התפריט עשוי להיות שונה מעט בגרסאות שונות).
-- **פרסום ב-Power BI Service:** **Home → Publish**. ייתכן שיידרש חשבון עבודה או לימודים ולא חשבון אישי; אם אין לכם, הסתפקו בצילום. אל תפרסמו "לאינטרנט" לכל אחד אלא אם הבנתם מה הוגדר. הנתונים כאן סינתטיים, אבל זה נוהג טוב.
-- **בתיק עבודות:** צרפו את צילום המסך יחד עם ה-README הזה או קישור אליו, כדי שהקורא יראה שהקורפוס סינתטי.
+> הכנתי לפרויקט שומר (בודק הודעות הונאה בעברית) ערכת נתונים ל-Power BI מתוצאות בדיקות המנוע על 67 הודעות סינתטיות, כולל מילון נתונים ומדדים. הקורפוס והכללים נכתבו על ידי, ולכן היא מראה מה נבדק ולא דיוק אמיתי.
 
-## 7. ניסוח מוצע לתיק עבודות (אפשר להעתיק)
+**אחרי שיש לוח וצילום בריפו:**
 
-> בניתי ל"שומר" (בודק הודעות הונאה בעברית) לוח ב-Power BI שמציג את תוצאות בדיקת הרגרסיה של המנוע על 67 הודעות סינתטיות שכתבתי. הלוח מראה איפה המנוע חוסם, איפה הוא רק אומר "לא ניתן לאמת", ואיפה הוא יוצר חיכוך בהודעות לגיטימיות. הקורפוס כתוב על ידי ולכן הלוח לא מודד דיוק בעולם האמיתי; ציינתי זאת בדף עצמו.
+> בניתי ב-Power BI לוח לפרויקט שומר על 67 הודעות סינתטיות שכתבתי יחד עם הכללים. הוא מראה ש-13 מתוך 45 הונאות לא נחסמו (רובן עם קישור רשמי ולחץ), ש-2 מהן לא יעוררו התראה, ושחצי מההודעות הלגיטימיות שניתן לבדוק קיבלו "לא ניתן לאמת". הלוח לא מודד דיוק אמיתי; הצעד הבא הוא איסוף הודעות אמיתיות בהסכמה.
 
-## 8. מה לא כלול
+אל תוסיפו משפט על "החלטה שהלוח שינה" אלא אם באמת שיניתם משהו בגללו, וציינו אותו עם קישור ל-commit.
 
-- אין כאן הודעות אמיתיות ואין מידע אישי. כל הטקסטים כתובים בידי בונה הפרויקט.
-- אין מדד "דיוק", "recall" או "precision". עם קורפוס שנכתב על ידי מי שכתב את הכללים, מדדים כאלה יטעו.
-- קובץ ה-`.pbix` אינו חלק מהמאגר.
+## 7. מה לא כלול
+
+- אין כאן הודעות אמיתיות ואין מידע אישי. כל הטקסטים כתובים בידי הכותב.
+- אין מדד "דיוק", "recall" או "precision".
+- קובץ ה-`.pbix` ותמונת הלוח אינם חלק מהמאגר עדיין.
