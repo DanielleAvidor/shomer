@@ -24,7 +24,7 @@ What changed my mind:
 
 ## Where it stands
 
-The engine, 11 verified organizations, the Hebrew demo and an Android app work. There are 165 Python tests, and on every push the Kotlin version is checked against the Python one on 490 messages (0 differences). Details and how to run it: [docs/EVIDENCE.md](docs/EVIDENCE.md).
+The engine, 11 verified organizations, the Hebrew demo and an Android app work. There are 204 Python tests, and on every push the Kotlin version is checked against the Python one on 490 messages (0 differences). Details and how to run it: [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
 ## Limits
 
