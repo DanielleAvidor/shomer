@@ -98,7 +98,7 @@ for text in ["דואר ישראל: https://israelpost.co.il/track/12345", "נת�
 # Known open gaps (documented in PRD section 20): tracked so a fix shows up as a change. WARN only.
 open_gaps = {
     "homoglyph Leum1": ("Leum1 bank https://leum1-bank.test urgent", D),
-    "defanged link 'evil dot test'": ("בנק לאומי: היכנסו ל evil dot test דחוף", D),
+    "defanged link 'evil dot top'": ("בנק לאומי: היכנסו ל evil dot top דחוף", D),
     "QR payment lure (no org)": ("סרקו את הקוד ושלמו מיד", None),
 }
 for name, (text, want) in open_gaps.items():

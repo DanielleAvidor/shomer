@@ -118,3 +118,27 @@ def test_real_scams_get_dont_click():
     e = Engine()
     for t in REAL_SCAMS:
         assert e.check(t).verdict.value == "dont_click", t[:40]
+
+
+# ---- gaps closed after the daily check listed them as open (PRD section 20) ----------------------------------------------
+@pytest.mark.parametrize("text", [
+    "Leum1 bank: your account is blocked, urgent. https://leum1-bank.test/login",   # a digit used as a letter in the bank name
+    "B4nk Hapoalim: confirm your card https://hapoalim-secure.top",
+    "בנק לאומי: היכנסו ל evil dot top דחוף",                                        # an address written with the word "dot"
+    "בנק לאומי: היכנסו ל evil (dot) top דחוף",
+    "סרקו את הקוד ושלמו מיד",                                                       # a QR payment lure with no link and no organization
+    "Scan the QR code to pay your parking fine now",
+])
+def test_closed_gaps_are_not_quiet(text):
+    r = E.check(text)
+    assert r.applicable and r.verdict is D
+
+
+@pytest.mark.parametrize("text", [
+    "אפשר לסרוק את הקוד QR בכניסה למסעדה כדי לראות את התפריט",   # a QR code for a menu
+    "the dot com bubble burst in 2000",
+    "שלחתי לך שיר mp3 ואת הקובץ b2b ו-4g",
+])
+def test_closed_gaps_do_not_flag_ordinary_messages(text):
+    r = E.check(text)
+    assert not r.applicable

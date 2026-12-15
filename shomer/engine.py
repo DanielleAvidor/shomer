@@ -48,6 +48,18 @@ def _pre(text: str) -> str:
     return "".join(c if c == "\u2026" else unicodedata.normalize("NFKC", c) for c in text)
 
 
+_TLDS = "com|net|org|info|biz|xyz|top|online|site|shop|store|live|link|click|vip|icu|buzz|cfd|sbs|club|app|cyou|rest|ink|co|il|me|io|ru|cc"
+_DEFANG_DOT = re.compile(
+    r"(?<=[a-z0-9-]{4})(?:\s*[(\[{]\s*(?:dot|נקודה)\s*[)\]}]\s*|\s+(?:dot|נקודה)\s+)(?=(?:" + _TLDS + r")(?![a-z0-9]))", re.IGNORECASE)
+_LEET_TOKEN = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9]{3,}(?![A-Za-z0-9])")
+_LEET = str.maketrans("01345", "oieas")
+
+
+def _unleet(m) -> str:
+    t = m.group(0)
+    return t.translate(_LEET) if sum(c.isalpha() for c in t) >= 2 and any(c in "01345" for c in t) else t
+
+
 def prepare(text: str) -> str:
     """Undo tricks that hide an address from a reader or a regex: invisible direction marks, 'hxxps' and '[.]' defanging."""
     # Fullwidth and math-alphabet letters become ordinary letters. One character at a time, so that the "…" a notification preview
@@ -57,7 +69,8 @@ def prepare(text: str) -> str:
     text = _CONTROL.sub("", text)
     text = text.replace("\u3002", ".").replace("\uff61", ".")  # ideographic full stops: a browser treats them as dots in a host
     text = re.sub(r"hxxp", "http", text, flags=re.I)
-    return re.sub(r"\[\.\]|\(\.\)|\{\.\}", ".", text)
+    text = re.sub(r"\[\.\]|\(\.\)|\{\.\}", ".", text)
+    return _DEFANG_DOT.sub(".", text)  # "evil dot top", "evil (dot) top": a person can read it as an address, so the engine must too
 
 
 class Verdict(str, Enum):
@@ -242,8 +255,8 @@ _SPREAD = re.compile(r"(?<![^\W\d_])(?:[^\W\d_] ){2,}[^\W\d_](?![^\W\d_])")
 
 
 def normalize(text: str) -> str:
-    """Undo common obfuscation: dots, dashes, zero-width characters or niqqud between Hebrew letters, and letters spread out with spaces."""
-    text = _OBFUSCATION.sub("", text)
+    """Undo common obfuscation: dots, dashes, zero-width characters or niqqud between Hebrew letters, letters spread out with spaces, and digits used as letters in Latin words."""
+    text = _LEET_TOKEN.sub(_unleet, _OBFUSCATION.sub("", text))  # "Leum1" is read as "Leumi" (a letter swapped for a digit)
     return _SPREAD.sub(lambda m: m.group(0).replace(" ", ""), text)
 
 

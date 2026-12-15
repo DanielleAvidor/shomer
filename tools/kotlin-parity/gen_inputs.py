@@ -27,6 +27,11 @@ texts += ["ראית את הכתבה על דואר ישראל? https://www.israel
           "שלח לי קוד מקור של הפרויקט", "שלח לי את הקוד של הדלת", "Send me the code for the project",
           "הבנק: כאן נציג מחלקת הונאות, ראינו העברה חשודה. אנא אל תנתקו ומסרו קוד שקיבלתם", "בנק הפועלים: זוהתה פעילות חריגה בחשבונך. התקשרו 03-5551234",
           "זכית בהגרלה! מתנה ממתינה לך, שלמו 9 ש\"ח דמי משלוח", "אני מהבנק, חשבונך ייחסם. מסרי קוד שקיבלת"]
+# Gaps closed after the daily check: digits for letters, "dot" for ".", QR lures, and the ordinary messages that must stay quiet.
+texts += ["Leum1 bank: your account is blocked, urgent. https://leum1-bank.test/login", "B4nk Hapoalim: confirm your card https://hapoalim-secure.top",
+          "בנק לאומי: היכנסו ל evil dot top דחוף", "בנק לאומי: היכנסו ל evil (dot) top דחוף", "evil ‏נקודה top", "סרקו את הקוד ושלמו מיד",
+          "Scan the QR code to pay your parking fine now", "אפשר לסרוק את הקוד QR בכניסה למסעדה כדי לראות את התפריט",
+          "the dot com bubble burst in 2000", "שלחתי לך שיר mp3 ואת הקובץ b2b ו-4g", "Isra3l P0st: pay now https://evil.top", "ynet dot co dot il"]
 random.seed(11)
 frags = ["https://", "hxxps://", "www.", "israelpost.co.il", "evil.top", "pay-now.top", "@", "[.]", "\\", "בנק לאומי", "דואר ישראל", "בנק הפועלים", "כביש 6", "050-1234567",
          "*5424", "קוד 123456", "urgent", "דחוף", "שלמו תוך 24 שעות", "אל תגידו לאף אחד", "סיסמה", "פרטי אשראי", "bit.ly/x", "gov.il/he/x", "leumi.co.il", "iec.co.il",
