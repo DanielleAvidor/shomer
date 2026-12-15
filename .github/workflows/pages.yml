@@ -24,7 +24,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Only the demo goes on the site
         run: mkdir site && cp docs/index.html site/ && cp -r docs/fonts site/fonts && mkdir -p site/img && cp docs/img/*.png site/img/ && cp docs/img/og.png site/og.png && cp docs/manifest.webmanifest docs/sw.js site/
       - name: The engine files the page runs in the browser (same files as the repo, no copy to keep in sync)
