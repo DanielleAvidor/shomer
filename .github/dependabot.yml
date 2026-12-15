@@ -1,0 +1,10 @@
+# Weekly pull requests that move the pinned GitHub Actions commits and the pinned Pyodide version forward.
+# Nothing merges by itself: read each one, because a pinned dependency is only as safe as the version you pinned.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: npm
+    directory: /tools/pyodide
+    schedule: { interval: weekly }

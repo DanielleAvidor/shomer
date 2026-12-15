@@ -153,9 +153,9 @@ bad_tracked = [f for f in tracked if re.search(r"(\.env$|\.jks$|\.keystore$|\.ap
 rec("PASS" if not bad_tracked else "FAIL", "no keystore/.env/apk tracked", ",".join(bad_tracked))
 wf_text = "".join((REPO / f).read_text(encoding="utf-8") for f in tracked if f.startswith(".github/workflows/"))
 rec("PASS" if "pull_request_target" not in wf_text else "FAIL", "no pull_request_target in workflows")
-unpinned = sorted(set(re.findall(r"uses:\s*([\w./-]+@v\d+)", wf_text)))
-rec("WARN" if unpinned else "PASS", "workflow actions pinned by tag, not commit SHA", f"{len(unpinned)} actions")
-rec("WARN" if "npm install pyodide" in wf_text else "PASS", "pages.yml installs pyodide with npm install (no lockfile/integrity check)")
+unpinned = sorted(set(re.findall(r"uses:\s*([\w./-]+@(?![0-9a-f]{40}\b)\S+)", wf_text)))
+rec("FAIL" if unpinned else "PASS", "every workflow action is pinned by commit SHA", ",".join(unpinned))
+rec("FAIL" if "npm install" in wf_text or not (REPO / "tools/pyodide/package-lock.json").exists() else "PASS", "pyodide comes from a lockfile (npm ci), not npm install")
 
 # 8. Recent history: who changed security-relevant files since yesterday ---------------------------------------------
 rc, out = run(["git", "fetch", "--depth=50", "origin"], timeout=120)
@@ -164,11 +164,14 @@ rc, out = run(["git", "log", "--since=36 hours ago", "--format=%h %an %s", "--",
 rec("INFO", "security-relevant commits in last 36h", out.replace("\n", " | ")[:400] or "none")
 
 # 9. Live site (the published demo) ---------------------------------------------------------------------------------
-try:
+if "--no-live" in sys.argv:
+    rec("SKIP", "live site check turned off (--no-live)")
+else:
+  try:
     import urllib.request
     code = urllib.request.urlopen("https://danielleavidor.github.io/shomer/", timeout=15).status
     rec("PASS" if code == 200 else "FAIL", "live site answers", str(code))
-except Exception as e:  # blocked network allowlist or a real outage: the report must say which is likely
+  except Exception as e:  # blocked network allowlist or a real outage: the report must say which is likely
     rec("SKIP", "live site not reachable from this environment", type(e).__name__ + " " + str(e)[:80])
 
 fails = [r for r in results if r[0] == "FAIL"]
