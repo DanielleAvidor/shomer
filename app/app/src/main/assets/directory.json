@@ -273,8 +273,9 @@
       "official_url": "https://www.mizrahi-tefahot.co.il",
       "app": "אפליקציית בנק מזרחי",
       "verified": true,
-      "source": "Mizrahi-Tefahot's own fraud-warning page: 'The bank's website address is www.mizrahi-tefahot.co.il'. Checked 2026-11-21.",
-      "context_he": "יש לכם עניין פתוח בבנק מזרחי?"
+      "source": "Mizrahi-Tefahot's own fraud-warning page: 'The bank's website address is www.mizrahi-tefahot.co.il' (page re-read 2026-12-15).",
+      "context_he": "יש לכם עניין פתוח בבנק מזרחי?",
+      "source_url": "https://www.mizrahi-tefahot.co.il/en/about-mizrahi-tefahot/internet_fraud_fishing/"
     },
     {
       "id": "paypal",
