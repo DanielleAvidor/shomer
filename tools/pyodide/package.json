@@ -1,0 +1,6 @@
+{
+  "name": "shomer-pyodide",
+  "private": true,
+  "description": "Pins the Pyodide runtime that the published demo serves from its own origin (see .github/workflows/pages.yml).",
+  "dependencies": { "pyodide": "0.27.2" }
+}
