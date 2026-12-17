@@ -2,38 +2,38 @@
   "name": "Shomer",
   "dataColors": [
     "#B91C1C",
-    "#F59E0B",
+    "#D97706",
+    "#E2E8F0",
     "#1D4ED8",
-    "#CBD5E1",
+    "#64748B",
     "#0F172A",
     "#475569",
-    "#64748B",
     "#7F1D1D"
   ],
   "background": "#FFFFFF",
   "foreground": "#0F172A",
   "tableAccent": "#0F172A",
   "good": "#1D4ED8",
-  "neutral": "#F59E0B",
+  "neutral": "#D97706",
   "bad": "#B91C1C",
   "textClasses": {
     "callout": {
-      "fontSize": 34,
+      "fontSize": 39,
       "fontFace": "Segoe UI Semibold",
       "color": "#0F172A"
     },
     "title": {
-      "fontSize": 13,
+      "fontSize": 18,
       "fontFace": "Segoe UI Semibold",
       "color": "#0F172A"
     },
     "header": {
-      "fontSize": 12,
+      "fontSize": 13,
       "fontFace": "Segoe UI Semibold",
       "color": "#0F172A"
     },
     "label": {
-      "fontSize": 11,
+      "fontSize": 12,
       "fontFace": "Segoe UI",
       "color": "#475569"
     }
@@ -45,7 +45,7 @@
           {
             "color": {
               "solid": {
-                "color": "#EEF1F6"
+                "color": "#FFFFFF"
               }
             },
             "transparency": 0
@@ -55,7 +55,7 @@
           {
             "color": {
               "solid": {
-                "color": "#E2E8F0"
+                "color": "#F1F5F9"
               }
             },
             "transparency": 0
@@ -78,7 +78,7 @@
         ],
         "border": [
           {
-            "show": true,
+            "show": false,
             "color": {
               "solid": {
                 "color": "#DCE2EA"
@@ -100,7 +100,7 @@
                 "color": "#0F172A"
               }
             },
-            "fontSize": 13,
+            "fontSize": 18,
             "alignment": "right"
           }
         ]

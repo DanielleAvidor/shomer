@@ -52,24 +52,29 @@ SIGNAL_HE = {"urgency": "דחיפות", "threat": "איום", "credentials": "פ
              "family": "בקשת כסף ממשפחה", "family_intro": "היכרות משפחתית", "staff": "נציג רשמי", "install": "התקנה", "qr": "קוד QR"}
 # category -> (Hebrew name, Hebrew group used for charts; groups keep every bar above one or two messages)
 CATEGORY_HE = {
-    "lookalike domain": ("דומיין מתחזה", "דומיין מתחזה"),
+    "lookalike domain": ("כתובת שמחקה אתר רשמי", "כתובת שמחקה אתר רשמי"),
     "@ trick": ("טריק @", "כתובת מוסווית"),
     "punycode": ("punycode", "כתובת מוסווית"),
-    "raw IP address": ("כתובת IP", "כתובת מוסווית"),
-    "hidden or odd characters": ("תווים נסתרים או מוזרים", "כתובת מוסווית"),
-    "shortener": ("מקצר קישורים", "מקצר קישורים"),
-    "no link (content only)": ("בלי קישור", "בלי קישור, נתפס לפי תוכן"),
-    "QR lure": ("פיתוי QR", "בלי קישור, נתפס לפי תוכן"),
-    "official link with pressure": ("קישור רשמי עם לחץ", "קישור רשמי עם לחץ או הפניה"),
-    "official domain, redirect or path trick": ("דומיין רשמי עם הפניה או נתיב", "קישור רשמי עם לחץ או הפניה"),
-    "unknown or unrelated organization": ("גוף לא מוכר או דומיין של גוף אחר", "גוף לא מוכר או דומיין של גוף אחר"),
+    "raw IP address": ("מספר IP במקום שם", "כתובת מוסווית"),
+    "hidden or odd characters": ("תווים מוסתרים בכתובת", "כתובת מוסווית"),
+    "shortener": ("קישור מקוצר", "קישור מקוצר"),
+    "no link (content only)": ("בלי קישור", "בלי קישור, נתפסה לפי הניסוח"),
+    "QR lure": ("פיתוי לסרוק קוד QR", "בלי קישור, נתפסה לפי הניסוח"),
+    "official link with pressure": ("כתובת אמיתית עם לחץ", "כתובת אמיתית של גוף רשמי, עם לחץ או הפניה"),
+    "official domain, redirect or path trick": ("כתובת אמיתית עם הפניה", "כתובת אמיתית של גוף רשמי, עם לחץ או הפניה"),
+    "unknown or unrelated organization": ("גוף לא מוכר או כתובת של גוף אחר", "גוף לא מוכר, או כתובת של גוף אחר"),
     "legit: official address": ("לגיטימית: כתובת רשמית", "לגיטימית"),
     "legit: cannot verify": ("לגיטימית: לא ניתן לאמת", "לגיטימית"),
     "legit: nothing to check": ("לגיטימית: אין מה לבדוק", "לגיטימית"),
 }
 # s103-s106 were added after the product critic found them on 2026-12-15 (their notes do not all say so); see docs/PRD.md
 REVIEWER_IDS = {"s103", "s104", "s105", "s106"}
-BASIS_HE = {"link_and_signals": "קישור ותוכן", "link_only": "קישור בלבד", "signals_only": "תוכן בלבד", "neither": "אף אחד"}
+BASIS_HE = {"link_and_signals": "קישור וניסוח", "link_only": "קישור בלבד", "signals_only": "ניסוח בלבד", "neither": "אף אחד"}
+# the answer as a viewer sees it: the verdict, with "can't verify" split by whether the SMS policy alerts
+OUTCOME = {("dont_click", True): (1, "אל תלחצו"), ("cant_verify", True): (2, "לא ניתן לאמת, עם אזהרה"),
+           ("cant_verify", False): (3, "לא ניתן לאמת, בלי אזהרה"), ("matches_official", True): (4, "תואם לאתר הרשמי, עם אזהרה"),
+           ("matches_official", False): (4, "תואם לאתר הרשמי"), ("not_applicable", False): (5, "אין מה לבדוק"),
+           ("not_applicable", True): (5, "אין מה לבדוק"), ("dont_click", False): (1, "אל תלחצו")}
 
 
 def load_corpus():
@@ -160,7 +165,9 @@ def main():
             "verdict_order": VERDICT_ORDER[verdict],
             "is_correct": str(verdict == r["expected"]).lower(),
             "alert": str(alert).lower(),
-            "alert_he": "מתריע" if alert else "שקט",
+            "alert_he": "עם אזהרה" if alert else "בלי אזהרה",
+            "outcome_he": OUTCOME[(verdict, alert)][1],
+            "outcome_order": OUTCOME[(verdict, alert)][0],
             "alert_chat_policy": str(bool(should_alert(res, strict=True))).lower(),
             "organization_named": str(bool(res.claimed_orgs)).lower(),
             "organizations": ";".join(res.claimed_orgs),
