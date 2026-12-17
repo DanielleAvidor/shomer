@@ -11,3 +11,4 @@ local.properties
 *.keystore
 *.jks
 samples/actual_output.json
+tools/powerbi/out/
