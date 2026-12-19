@@ -445,6 +445,24 @@
       ],
       "official_url": "https://www.max.co.il",
       "source": "Court notice 2023-12-26 only; weak, TO RE-CHECK directly (2026-12-15: the site presents itself as the company's, but a page cannot confirm its own address; still unconfirmed.)"
+    },
+    {
+      "id": "amazon",
+      "name_he": "אמזון",
+      "aliases": [
+        "אמזון",
+        "amazon"
+      ],
+      "brand_tokens": [],
+      "domains": [],
+      "unconfirmed_domains": [
+        "amazon.com"
+      ],
+      "official_url": "https://www.amazon.com",
+      "app": "Amazon Shopping",
+      "verified": false,
+      "source": "Added 2026-12-19 so that a message signed as Amazon is recognised as Amazon and a link to another organization's site is caught. No official address confirmed yet, so no domain is ever reported as official and no brand token is used for lookalikes.",
+      "context_he": "הזמנת לאחרונה משהו מאמזון?"
     }
   ],
   "shorteners": [

@@ -81,7 +81,9 @@ def test_matches_verdict_always_recommends_opening_app_yourself():
 
 
 def test_official_link_without_claimed_organization_never_matches():
-    assert E.check("Amazon: your order https://israelpost.co.il/x").verdict is Verdict.CANT_VERIFY
+    assert E.check("your order https://israelpost.co.il/x").verdict is Verdict.CANT_VERIFY
+    # a sender that names itself (Amazon) with another organization's link is blocked since 2026-12-19
+    assert E.check("Amazon: your order https://israelpost.co.il/x").verdict is Verdict.DONT_CLICK
 
 
 def test_phone_number_downgrades_a_match():
@@ -273,7 +275,7 @@ def test_stray_brackets_in_a_link_never_crash():
 
 def test_open_redirect_on_an_official_domain_is_not_a_match():
     r = E.check("בנק לאומי https://leumi.co.il/redirect?url=https://evil.test")
-    assert r.verdict is Verdict.CANT_VERIFY
+    assert r.verdict is Verdict.DONT_CLICK  # the target is read since 2026-12-19
 
 
 def test_dot_dot_in_a_restricted_path_does_not_pass():

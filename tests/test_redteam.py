@@ -36,8 +36,14 @@ def test_odd_characters_in_host_are_never_official(text):
 
 # ---- open redirects on an official site ----------------------------------------------------------------------------------
 @pytest.mark.parametrize("tail", ["?next=evil.test", "?u=https%253A%252F%252Fevil.test", "?returnUrl=evil.test/x", "#goto=evil.test", "?u=%25252f%25252fevil.test"])
-def test_official_link_that_redirects_elsewhere_cannot_match(tail):
-    assert v("בנק לאומי: https://www.leumi.co.il/x" + tail) is C
+def test_official_link_that_redirects_elsewhere_is_blocked(tail):
+    # since 2026-12-19 the redirect target is read: it is not the bank, so "don't click"
+    assert v("בנק לאומי: https://www.leumi.co.il/x" + tail) is D
+
+
+@pytest.mark.parametrize("tail", ["?next=www.leumi.co.il/he", "?u=https%3A%2F%2Fwww.leumi.co.il%2Fhe"])
+def test_official_link_that_redirects_to_itself_is_not_blocked(tail):
+    assert v("בנק לאומי: https://www.leumi.co.il/x" + tail) is not D
 
 
 @pytest.mark.parametrize("tail", ["?next=/he/home", "?returnUrl=%2Fhe%2Fhome", "?utm_source=sms", "?file=report.pdf", "?target=report.pdf"])
@@ -171,12 +177,36 @@ def test_gov_il_belongs_to_one_organization_only():
     'דואר ישראל: החבילה שלך ממתינה, שלם דמי משלוח 8 ש"ח: https://israelpost.co.il/pay',
     "דואר ישראל: שלם 8 שח https://israelpost.co.il/pay",
     'ביטוח לאומי: מגיע לך החזר 1,240 ש"ח, היכנסו https://www.btl.gov.il',
+])
+def test_official_link_with_money_is_never_a_match(text):
+    assert v(text) is C
+
+
+@pytest.mark.parametrize("text", [
     "דואר ישראל https://israelpost.co.il/x?u=evil.top%2Fpay",
     "דואר ישראל https://israelpost.co.il/x?site=evil.top",
 ])
-def test_official_link_with_money_or_a_hidden_address_is_never_a_match(text):
-    assert v(text) is C
+def test_official_link_with_a_hidden_redirect_is_blocked(text):
+    assert v(text) is D
 
 
 def test_official_link_without_money_still_matches():
     assert v("דואר ישראל: החבילה הגיעה לסניף https://israelpost.co.il/track/123") is M
+
+
+# ---- found by the ten-reviewer pass (2026-12-19) ----------------------------------------------------------------------
+def test_named_sender_with_another_organizations_link_is_blocked():
+    assert v("בנק מזרחי: חשבונך נחסם https://israelpost.co.il/login") is D
+    assert v("Amazon: your order is on hold https://israelpost.co.il/x") is D
+
+
+def test_shortened_link_alerts_even_without_a_named_sender():
+    from shomer.agent import should_alert
+    r = E.check("קיבלת חבילה https://bit.ly/3xYz")
+    assert r.verdict is C and should_alert(r)
+
+
+def test_ordinary_mention_of_the_official_site_still_quiet():
+    from shomer.agent import should_alert
+    r = E.check("הבנק שלך עדכן את תנאי השירות. פרטים באתר הרשמי: https://www.bankhapoalim.co.il")
+    assert not should_alert(r)

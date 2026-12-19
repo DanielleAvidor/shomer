@@ -42,7 +42,8 @@ object AgentCheck {
             Verdict.MATCHES_OFFICIAL -> false
             Verdict.CANT_VERIFY -> !strict && (
                 (r.claimedOrgs.isNotEmpty() && (r.links.isNotEmpty() || r.signalIds.isNotEmpty())) ||
-                (r.links.isNotEmpty() && r.signalIds.any { it in PUSHY }))
+                (r.links.isNotEmpty() && r.signalIds.any { it in PUSHY }) ||
+                r.links.any { it.shortener }) // a shortened link hides where it goes
             Verdict.DONT_CLICK ->
                 if (!strict) true
                 else r.certain && (r.signalIds.isNotEmpty() || r.links.any { it.verdict == Verdict.DONT_CLICK && it.orgId != null })
