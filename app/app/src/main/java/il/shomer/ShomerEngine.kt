@@ -22,7 +22,9 @@ data class Org(
 
 data class LinkReport(val url: String, val host: String, val verdict: Verdict, val reasons: List<String>, val orgId: String? = null,
                       /** A link shortener hides the real destination. */
-                      val shortener: Boolean = false)
+                      val shortener: Boolean = false,
+                      /** A link to an app store page, not to the sender's site. */
+                      val appStore: Boolean = false)
 
 data class CheckResult(
     val verdict: Verdict, val headline: String, val advice: String, val reasons: List<String>,
@@ -157,7 +159,7 @@ class ShomerEngine(directoryJson: String) {
         if (userinfo) reasons.add("הקישור משתמש בטריק של הסימן @ כדי להסוות לאן הוא באמת פותח")
         if (IP_RE.matches(host) || ':' in host) return LinkReport(url, host, Verdict.DONT_CLICK, reasons + "הקישור פותח למספר ולא לכתובת אתר רגילה")
         if (host in neutral)
-            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + "זה קישור לחנות אפליקציות ולא לאתר של השולח, ולכן לא בדקנו אותו")
+            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + "זה קישור לחנות אפליקציות ולא לאתר של השולח, ולכן לא בדקנו אותו", appStore = true)
         val match = officialMatch(host)
         if (match != null && !userinfo) {
             val (official, matched) = match

@@ -109,6 +109,7 @@ class LinkReport:
     official_domain: str = ""  # the official address of the organisation the link claims or imitates
     org_name: str = ""  # that organisation's name
     shortener: bool = False  # a link shortener hides the real destination
+    app_store: bool = False  # a link to an app store page, not to the sender's site
 
 
 @dataclass
@@ -396,7 +397,7 @@ class Engine:
         if _IP_RE.match(host) or ":" in host:
             return LinkReport(url, host, Verdict.DONT_CLICK, reasons + ["הקישור פותח למספר ולא לכתובת אתר רגילה"])
         if host in self.neutral:
-            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + ["זה קישור לחנות אפליקציות ולא לאתר של השולח, ולכן לא בדקנו אותו"])
+            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + ["זה קישור לחנות אפליקציות ולא לאתר של השולח, ולכן לא בדקנו אותו"], app_store=True)
         official, matched = self._official_match(host)
         if official and not userinfo:
             if _redirects(parse_tail(url)):

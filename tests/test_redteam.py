@@ -210,3 +210,21 @@ def test_ordinary_mention_of_the_official_site_still_quiet():
     from shomer.agent import should_alert
     r = E.check("הבנק שלך עדכן את תנאי השירות. פרטים באתר הרשמי: https://www.bankhapoalim.co.il")
     assert not should_alert(r)
+
+
+# ---- known false alarms, fixed 2026-12-19 --------------------------------------------------------------------------------
+def test_sports_club_named_maccabi_is_not_a_lookalike_of_maccabi_health():
+    assert v("מכבי תל אביב: הכרטיסים למשחק בשבת זמינים באתר https://www.maccabi-tlv.co.il/tickets") is not D
+    assert v("מכבי שירותי בריאות: עדכנו פרטים https://maccabi4u-update.top") is D  # a real lookalike is still caught
+
+
+def test_generic_word_taxes_is_not_a_lookalike():
+    assert v("הדוח השנתי שלך מוכן https://taxes.com/report") is not D
+
+
+def test_app_store_link_next_to_the_official_site_stays_quiet():
+    from shomer.agent import should_alert
+    r = E.check("דואר ישראל: החבילה מחכה לך. אפליקציה: https://play.google.com/store/apps/details?id=il.post and https://israelpost.co.il")
+    assert not should_alert(r)
+    r = E.check("דואר ישראל: החבילה מחכה, שלמו דמי משלוח בהקדם. https://play.google.com/store/apps/details?id=x")
+    assert should_alert(r)  # pushing for payment still speaks

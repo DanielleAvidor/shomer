@@ -1,12 +1,12 @@
 # Evaluation summary (synthetic corpus, regression check only)
 
-- Scam messages: 45; legitimate messages: 22 (12 contain a link or a named organization)
+- Scam messages: 45; legitimate messages: 25 (14 contain a link or a named organization)
 - Scams not reported as 'matches official' (includes 'cant verify', so not a catch rate): 45/45
 - Scams hard-blocked with 'Don't click': 36/45
 - Scams wrongly reported as 'matches official' (worst failure): 0
-- Legitimate messages wrongly told 'Don't click' (false alarms): 0/12
-- Legitimate messages told 'can't verify' (friction): 6/12
-- Legitimate messages confirmed as matching the official site: 6/12
+- Legitimate messages wrongly told 'Don't click' (false alarms): 0/14
+- Legitimate messages told 'can't verify' (friction): 7/14
+- Legitimate messages confirmed as matching the official site: 7/14
 - Cases where verdict differs from expectation: 0
 
 ## Scams that are only 'can't verify' (known gaps)

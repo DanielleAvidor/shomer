@@ -39,6 +39,9 @@ texts += ["בנק לאומי https://leumi.co.il/redirect?url=https://evil.test"
           "בנק לאומי: https://www.leumi.co.il/x?u=https%3A%2F%2Fwww.leumi.co.il%2Fhe", "בנק מזרחי: חשבונך נחסם https://israelpost.co.il/login",
           "Amazon: your order is on hold https://israelpost.co.il/x", "Amazon: your order shipped https://www.amazon.com/orders", "קיבלת חבילה https://bit.ly/3xYz",
           "הבנק שלך עדכן את תנאי השירות. פרטים באתר הרשמי: https://www.bankhapoalim.co.il", "דואר ישראל https://israelpost.co.il/x?r=%2F%2Fevil.test"]
+texts += ["מכבי תל אביב: הכרטיסים למשחק בשבת זמינים באתר https://www.maccabi-tlv.co.il/tickets", "מכבי שירותי בריאות: עדכנו פרטים https://maccabi4u-update.top",
+          "הדוח השנתי שלך מוכן https://taxes.com/report", "היי זה דני, תעביר לי 200 שקל בביט עד הערב?", "פיקוד העורף: הנחיות מעודכנות באתר https://www.oref.org.il/he",
+          "דואר ישראל: החבילה מחכה לך. אפליקציה: https://play.google.com/store/apps/details?id=il.post and https://israelpost.co.il", "ביט https://www.bitpay.co.il"]
 random.seed(11)
 frags = ["https://", "hxxps://", "www.", "israelpost.co.il", "evil.top", "pay-now.top", "@", "[.]", "\\", "בנק לאומי", "דואר ישראל", "בנק הפועלים", "כביש 6", "050-1234567",
          "*5424", "קוד 123456", "urgent", "דחוף", "שלמו תוך 24 שעות", "אל תגידו לאף אחד", "סיסמה", "פרטי אשראי", "bit.ly/x", "gov.il/he/x", "leumi.co.il", "iec.co.il",
