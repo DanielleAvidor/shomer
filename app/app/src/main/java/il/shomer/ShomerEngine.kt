@@ -20,7 +20,11 @@ data class Org(
     val unconfirmedDomains: List<String> = emptyList(),
 )
 
-data class LinkReport(val url: String, val host: String, val verdict: Verdict, val reasons: List<String>, val orgId: String? = null)
+data class LinkReport(val url: String, val host: String, val verdict: Verdict, val reasons: List<String>, val orgId: String? = null,
+                      /** A link shortener hides the real destination. */
+                      val shortener: Boolean = false,
+                      /** A link to an app store page, not to the sender's site. */
+                      val appStore: Boolean = false)
 
 data class CheckResult(
     val verdict: Verdict, val headline: String, val advice: String, val reasons: List<String>,
@@ -155,12 +159,18 @@ class ShomerEngine(directoryJson: String) {
         if (userinfo) reasons.add("הקישור משתמש בטריק של הסימן @ כדי להסוות לאן הוא באמת פותח")
         if (IP_RE.matches(host) || ':' in host) return LinkReport(url, host, Verdict.DONT_CLICK, reasons + "הקישור פותח למספר ולא לכתובת אתר רגילה")
         if (host in neutral)
-            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + "זה קישור לחנות אפליקציות ולא לאתר של השולח, ולכן לא בדקנו אותו")
+            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + "זה קישור לחנות אפליקציות ולא לאתר של השולח, ולכן לא בדקנו אותו", appStore = true)
         val match = officialMatch(host)
         if (match != null && !userinfo) {
             val (official, matched) = match
-            if (redirects(parseTail(url)))
-                return LinkReport(url, host, Verdict.CANT_VERIFY, listOf("הכתובת היא של ${official.nameHe}, אבל היא כוללת הפניה לכתובת אחרת, ולא ראינו לאן היא מובילה"), official.id)
+            if (redirects(parseTail(url))) {
+                val target = redirectTarget(parseTail(url))
+                val targetOrg = if (target.isNotEmpty()) officialMatch(target)?.first else null
+                if (target.isNotEmpty() && (targetOrg == null || targetOrg.id != official.id))
+                    return LinkReport(url, host, Verdict.DONT_CLICK, listOf("הכתובת נראית של ${official.nameHe}, אבל היא מעבירה לכתובת אחרת: $target"), official.id)
+                if (target.isEmpty())
+                    return LinkReport(url, host, Verdict.CANT_VERIFY, listOf("הכתובת היא של ${official.nameHe}, אבל היא כוללת הפניה לכתובת אחרת, ולא ראינו לאן היא מובילה"), official.id)
+            }
             val prefixes = official.restrictedPaths[matched]
             if (!prefixes.isNullOrEmpty() && prefixes.none { parsePath(url).startsWith(it) })
                 return LinkReport(url, host, Verdict.CANT_VERIFY, listOf("הכתובת היא של אתר ממשלתי כללי ($matched), ולא הצלחנו לוודא שהדף הזה שייך לגוף ששלח את ההודעה"))
@@ -169,7 +179,7 @@ class ShomerEngine(directoryJson: String) {
             if (claimedIds.isEmpty())
                 return LinkReport(url, host, Verdict.CANT_VERIFY, listOf("הכתובת שייכת ל${official.nameHe}, אבל ההודעה לא אומרת מי שלח אותה"), official.id)
             if (official.id !in claimedIds)
-                return LinkReport(url, host, Verdict.CANT_VERIFY, listOf("ההודעה מציגה גוף אחד אבל הקישור שייך לגוף אחר: " + official.nameHe), official.id)
+                return LinkReport(url, host, Verdict.DONT_CLICK, listOf("ההודעה מציגה את עצמה כ" + claimed.joinToString(", ") { it.nameHe } + ", אבל הקישור שייך לגוף אחר: " + official.nameHe), official.id)
             if (!official.verified)
                 return LinkReport(url, host, Verdict.CANT_VERIFY, listOf("הכתובת נראית כמו האתר של ${official.nameHe}, אבל הכתובת הרשמית עוד לא נבדקה אצלנו"), official.id)
             return LinkReport(url, host, Verdict.MATCHES_OFFICIAL, listOf("הכתובת תואמת לאתר הרשמי של ${official.nameHe}"), official.id)
@@ -178,8 +188,8 @@ class ShomerEngine(directoryJson: String) {
             return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + "הכתובת נראית קשורה ל${o.nameHe}, אבל עוד לא אימתנו אותה", o.id)
         if (host in shorteners || registrable(host) in shorteners) {
             if (claimed.isNotEmpty()) // speaks as an organization yet hides where the link goes: not how a real sender behaves
-                return LinkReport(url, host, Verdict.DONT_CLICK, reasons + ("ההודעה מציגה את עצמה כ" + claimed.joinToString(", ") { it.nameHe } + ", אבל הקישור קצר ומסתיר לאן הוא מוביל"))
-            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + "זה קישור קצר, ואי אפשר לראות לאן הוא באמת מוביל")
+                return LinkReport(url, host, Verdict.DONT_CLICK, reasons + ("ההודעה מציגה את עצמה כ" + claimed.joinToString(", ") { it.nameHe } + ", אבל הקישור קצר ומסתיר לאן הוא מוביל"), shortener = true)
+            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + "זה קישור קצר, ואי אפשר לראות לאן הוא באמת מוביל", shortener = true)
         }
         if (registrable(host) in common && !userinfo && lookalikeOf(host) == null)
             return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + "זה קישור לאתר מוכר, לא לאתר של הגוף שהוזכר בהודעה, ולכן לא בדקנו אותו")
@@ -373,6 +383,19 @@ class ShomerEngine(directoryJson: String) {
                 s = t
             }
             return s
+        }
+
+        private val REDIRECT_HOST = Regex("""(?:https?:)?(?://|\\\\)([^/\\?#&\s;]+)""", RegexOption.IGNORE_CASE)
+
+        /** The host a redirect inside the link points to, or "" when it cannot be read. */
+        fun redirectTarget(tail: String): String {
+            val d = unquoteDeep(tail)
+            REDIRECT_HOST.find(d)?.let { m ->
+                val h = m.groupValues[1].lowercase().substringAfterLast('@').substringBefore(':').trim('.')
+                return if ('.' in h) h else ""
+            }
+            val m = REDIRECT_PARAM.find(d) ?: return ""
+            return if (m.groupValues[2].lowercase() !in FILE_EXT) m.groupValues[1].lowercase() else ""
         }
 
         private fun redirects(tail: String): Boolean {

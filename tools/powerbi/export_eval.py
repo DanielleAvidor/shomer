@@ -88,7 +88,7 @@ REASON_GROUPS = [
     (r"אתר ממשלתי כללי", "אתר ממשלתי כללי (gov.il) שלא שייך לשולח", "החלטה מכוונת"),
     (r"כוללת הפניה לכתובת אחרת", "כתובת אמיתית עם הפניה לכתובת אחרת", "פער לתיקון"),
     (r"שייך לגוף אחר|לא אומרת מי שלח", "קישור של גוף אחר, או בלי שם שולח", "פער לתיקון"),
-    (r"קישור קצר", "קישור מקוצר", "פער לתיקון"),
+    (r"קישור קצר", "קישור מקוצר בלי שם שולח (שומר מזהיר)", "החלטה מכוונת"),
 ]
 
 
@@ -144,6 +144,8 @@ def link_type(result, engine):
 def categorize(row, result, ltype):
     """Returns (category, source): 'rule' if a note rule matched, 'fallback' if guessed from the engine's result."""
     note = (row.get("note") or "").lower()
+    if row.get("category") and row["kind"] != "legit":
+        return row["category"], "corpus"
     if row["kind"] == "legit":
         if not result.applicable:
             return "legit: nothing to check", "rule"
@@ -195,7 +197,7 @@ def main():
             "run_id": run_id,
             "id": r["id"],
             "kind": r["kind"],
-            "origin": "reviewer" if (r["id"] in REVIEWER_IDS or re.search(r"critic|reviewer|red-team", note, re.I)) else "author",
+            "origin": r.get("origin") or ("reviewer" if (r["id"] in REVIEWER_IDS or re.search(r"critic|reviewer|red-team", note, re.I)) else "author"),
             "category": category,
             "category_source": cat_source,
             "category_he": cat_he,
@@ -235,6 +237,7 @@ def main():
     assert len({r["id"] for r in rows}) == len(rows), "duplicate message ids in the corpus"
     assert len(sig_rows) == sum(len([x for x in r["signals"].split(";") if x]) for r in rows), "signal rows do not match the messages"
     assert all(r["category"] and r["verdict_he"] for r in rows), "a row has no category or verdict"
+    assert all(r["category"] in CATEGORY_HE for r in rows), "a category has no Hebrew name in CATEGORY_HE"
 
     def write(name, fields, data):
         with open(out / name, "w", encoding="utf-8-sig", newline="") as f:  # utf-8-sig = UTF-8 with BOM

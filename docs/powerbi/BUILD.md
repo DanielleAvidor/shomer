@@ -52,9 +52,9 @@
 |---|---|---|
 | כותרת | Text box עם `Page Title` (fx), שורת משנה, ותגית "בדיקת רגרסיה, לא דיוק" | 20, 16, 1040, 50 |
 | מקרא | תיבת טקסט עם חמישה ריבועי צבע | 20, 70, 1040, 20 |
-| 4 אריחים | Card (new), מימין לשמאל: Scams Dont Click, Scams Cant Verify With Alert, Scams Without Alert ("היעד: 0"), Legit With Alert ("מתוך 12"). פס צבע דק בראש כל אריח, בצבע התשובה. **בלי אחוזים** | y=96, כל אחד 252 × 82 |
+| 4 אריחים | Card (new), מימין לשמאל: Scams Dont Click, Scams Cant Verify With Alert, Scams Without Alert ("היעד: 0"), Legit With Alert ("מתוך 14"). פס צבע דק בראש כל אריח, בצבע התשובה. **בלי אחוזים** | y=96, כל אחד 252 × 82 |
 | הונאות לפי סוג | Stacked bar: `category_group_he` × `outcome_he`, הונאות בלבד (Filters on this visual), ציר X עד 12 | 330, 188, 730, 222 |
-| 22 הודעות רגילות | Clustered column: `outcome_he`, רגילות בלבד | 20, 188, 300, 222 |
+| 25 הודעות רגילות | Clustered column: `outcome_he`, רגילות בלבד | 20, 188, 300, 222 |
 | 13 שלא נחסמו: החלטה או פער | Table: `reason_group_he`, Count of `id` עם Data bars, `reason_kind_he` עם עיצוב מותנה (פער לתיקון: רקע `#FEE2E2`, טקסט `#7F1D1D`). Drill-through לעמוד 2 | 330, 420, 730, 285 |
 | צעדים הבאים | Shape כהה `#0B1F3A` עם תיבת טקסט (רשימה ממוספרת, 3 שורות) | 20, 420, 300, 285 |
 

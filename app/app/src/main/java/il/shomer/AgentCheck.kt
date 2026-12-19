@@ -40,9 +40,13 @@ object AgentCheck {
         if (!r.applicable) return false
         return when (r.verdict) {
             Verdict.MATCHES_OFFICIAL -> false
-            Verdict.CANT_VERIFY -> !strict && (
+            Verdict.CANT_VERIFY -> !strict &&
+                // only app store links and official addresses, and nothing pushes: real organizations send people to their app this way
+                !(r.links.isNotEmpty() && r.links.filter { !it.appStore }.all { it.verdict == Verdict.MATCHES_OFFICIAL } &&
+                  r.signalIds.none { it in PUSHY }) && (
                 (r.claimedOrgs.isNotEmpty() && (r.links.isNotEmpty() || r.signalIds.isNotEmpty())) ||
-                (r.links.isNotEmpty() && r.signalIds.any { it in PUSHY }))
+                (r.links.isNotEmpty() && r.signalIds.any { it in PUSHY }) ||
+                r.links.any { it.shortener }) // a shortened link hides where it goes
             Verdict.DONT_CLICK ->
                 if (!strict) true
                 else r.certain && (r.signalIds.isNotEmpty() || r.links.any { it.verdict == Verdict.DONT_CLICK && it.orgId != null })

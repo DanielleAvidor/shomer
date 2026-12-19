@@ -34,6 +34,14 @@ texts += ["Leum1 bank: your account is blocked, urgent. https://leum1-bank.test/
           "the dot com bubble burst in 2000", "שלחתי לך שיר mp3 ואת הקובץ b2b ו-4g", "Isra3l P0st: pay now https://evil.top", "ynet dot co dot il"]
 texts += [r["text"] for r in map(json.loads, open(f"{root}/eval/corpus.jsonl", encoding="utf-8")) if r["id"] in ("s103","s104","s105","s106")]
 texts += ["דואר ישראל: החבילה הגיעה לסניף https://israelpost.co.il/track/123", "דואר ישראל https://israelpost.co.il/x?site=evil.top", "היי, תשלם לי אחר כך"]
+# Ten-reviewer pass (2026-12-19): redirect targets, another organization's link, Amazon, shortened links.
+texts += ["בנק לאומי https://leumi.co.il/redirect?url=https://evil.test", "בנק לאומי: https://www.leumi.co.il/x?next=www.leumi.co.il/he",
+          "בנק לאומי: https://www.leumi.co.il/x?u=https%3A%2F%2Fwww.leumi.co.il%2Fhe", "בנק מזרחי: חשבונך נחסם https://israelpost.co.il/login",
+          "Amazon: your order is on hold https://israelpost.co.il/x", "Amazon: your order shipped https://www.amazon.com/orders", "קיבלת חבילה https://bit.ly/3xYz",
+          "הבנק שלך עדכן את תנאי השירות. פרטים באתר הרשמי: https://www.bankhapoalim.co.il", "דואר ישראל https://israelpost.co.il/x?r=%2F%2Fevil.test"]
+texts += ["מכבי תל אביב: הכרטיסים למשחק בשבת זמינים באתר https://www.maccabi-tlv.co.il/tickets", "מכבי שירותי בריאות: עדכנו פרטים https://maccabi4u-update.top",
+          "הדוח השנתי שלך מוכן https://taxes.com/report", "היי זה דני, תעביר לי 200 שקל בביט עד הערב?", "פיקוד העורף: הנחיות מעודכנות באתר https://www.oref.org.il/he",
+          "דואר ישראל: החבילה מחכה לך. אפליקציה: https://play.google.com/store/apps/details?id=il.post and https://israelpost.co.il", "ביט https://www.bitpay.co.il"]
 random.seed(11)
 frags = ["https://", "hxxps://", "www.", "israelpost.co.il", "evil.top", "pay-now.top", "@", "[.]", "\\", "בנק לאומי", "דואר ישראל", "בנק הפועלים", "כביש 6", "050-1234567",
          "*5424", "קוד 123456", "urgent", "דחוף", "שלמו תוך 24 שעות", "אל תגידו לאף אחד", "סיסמה", "פרטי אשראי", "bit.ly/x", "gov.il/he/x", "leumi.co.il", "iec.co.il",

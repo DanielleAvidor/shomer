@@ -103,9 +103,10 @@
       ],
       "official_url": "https://www.oref.org.il",
       "app": "אפליקציית פיקוד העורף",
-      "verified": false,
-      "source": "oref.org.il appears in an official municipal document; TO RE-CHECK directly on the Home Front Command site (2026-12-15: oref.org.il presents itself as the Home Front Command's site, but states no address and no fake-message warning; still unconfirmed.)",
-      "context_he": "ביקשת עדכונים מפיקוד העורף?"
+      "verified": true,
+      "source": "A government document (Tiberias municipality, reproducing the Home Front Command's Q&A) sends the public to www.oref.org.il or the 104 information line. Checked 2026-12-19.",
+      "context_he": "ביקשת עדכונים מפיקוד העורף?",
+      "source_url": "https://www.tiberias.muni.il/faq-%d7%aa%d7%a8%d7%97%d7%99%d7%a9-%d7%a8%d7%a7%d7%98%d7%95%d7%aa-%d7%95%d7%98%d7%99%d7%9c%d7%99%d7%9d/"
     },
     {
       "id": "kvish6",
@@ -310,9 +311,7 @@
         "tax authority",
         "israeli tax"
       ],
-      "brand_tokens": [
-        "taxes"
-      ],
+      "brand_tokens": [],
       "domains": [],
       "official_url": "https://www.gov.il/he/departments/israel_tax_authority",
       "app": "",
@@ -353,7 +352,8 @@
         "maccabi health"
       ],
       "brand_tokens": [
-        "maccabi"
+        "maccabi4u",
+        "maccabihealth"
       ],
       "domains": [
         "maccabi4u.co.il"
@@ -445,6 +445,24 @@
       ],
       "official_url": "https://www.max.co.il",
       "source": "Court notice 2023-12-26 only; weak, TO RE-CHECK directly (2026-12-15: the site presents itself as the company's, but a page cannot confirm its own address; still unconfirmed.)"
+    },
+    {
+      "id": "amazon",
+      "name_he": "אמזון",
+      "aliases": [
+        "אמזון",
+        "amazon"
+      ],
+      "brand_tokens": [],
+      "domains": [],
+      "unconfirmed_domains": [
+        "amazon.com"
+      ],
+      "official_url": "https://www.amazon.com",
+      "app": "Amazon Shopping",
+      "verified": false,
+      "source": "Added 2026-12-19 so that a message signed as Amazon is recognised as Amazon and a link to another organization's site is caught. No official address confirmed yet, so no domain is ever reported as official and no brand token is used for lookalikes.",
+      "context_he": "הזמנת לאחרונה משהו מאמזון?"
     }
   ],
   "shorteners": [
@@ -539,7 +557,7 @@
       "kind": "impersonation",
       "weight": 3,
       "pattern": "(?:תעביר|תעבירי|תעבירו|תשלח|תשלחי|שלח|שלחי)\\s+לי[^.\\n?]{0,25}(?:כסף|כספים|ש\\\"ח|שקל|₪|\\d{3,}|ביט|פייבוקס|paybox|העברה)|(?:אפשר|תוכל|תוכלי|את יכולה|אתה יכול) (?:ל)?(?:העביר|שלוח)[^.\\n?]{0,25}(?:כסף|ש\\\"ח|שקל(?:ים)?|₪|\\d{3,}|ביט|פייבוקס)|צריך[^.\\n]{0,20}\\d[\\d,]*\\s?(?:שקל|ש\\\"ח|₪)|(?:צריך|צריכה|תצטרך)[^.\\n]{0,25}(?:כסף|בביט|בפייבוקס)|(?:can|could|would|will) you (?:please )?(?:send|transfer|wire|lend|give)(?: me)?[^.\\n?]{0,25}(?:money|nis|ils|shekels?|₪|\\$|\\d{3,})|(?:send|transfer|wire) me[^.\\n?]{0,25}(?:money|nis|ils|shekels?|₪|\\$|\\d{3,}|bit|paybox)|i (?:need|require)[^.\\n]{0,20}(?:money|\\d[\\d,]*\\s?(?:nis|ils|shekels?|₪|\\$))|(?:please )?(?:don'?t|do not) tell (?:dad|mom|mum|anyone|grandma|grandpa|your (?:father|mother|parents))|(?:i(?:'m| am) )?in trouble[^.\\n]{0,20}(?:money|help|urgent)",
-      "he": "ההודעה מתחזה למישהו מהמשפחה ומבקשת כסף. כדאי להתקשר אליו במספר שאתם מכירים"
+      "he": "ההודעה מבקשת להעביר כסף. גם אם היא נראית ממישהו שאתם מכירים, התקשרו אליו במספר שאתם מכירים לפני שמעבירים"
     },
     {
       "id": "family_intro",

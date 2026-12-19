@@ -16,9 +16,9 @@ An alert is raised on its own only when there is a reason: for SMS on "don't cli
 
 | Claim | How it is checked | Where |
 |---|---|---|
-| The engine returns the right outcome on lookalikes, redirects, path tricks, hidden characters, spread-out and fullwidth letters | 234 Python tests plus a 67-message corpus (45 scams, 22 legitimate), run on every push | `tests/`, `eval/`, workflow *Tests* |
-| Scams are never reported as "official address" | Corpus: 0 of 45 (messages written by the rule author, so a regression guard; a reviewer found four more on 2026-12-15, now fixed). Hard "don't click": 32 of 45; the rest are "could not check" | `python eval/run_eval.py` |
-| The Android engine behaves like the Python engine | The Kotlin file is compiled on a plain JVM and run on 558 messages: 0 differences | `tools/kotlin-parity/`, workflow *Tests* |
+| The engine returns the right outcome on lookalikes, redirects, path tricks, hidden characters, spread-out and fullwidth letters | 247 Python tests plus a 70-message corpus (45 scams, 25 legitimate), run on every push | `tests/`, `eval/`, workflow *Tests* |
+| Scams are never reported as "official address" | Corpus: 0 of 45 (messages written by the rule author, so a regression guard; a reviewer found four more on 2026-12-15, now fixed). Hard "don't click": 36 of 45; the rest are "could not check" | `python eval/run_eval.py` |
+| The Android engine behaves like the Python engine | The Kotlin file is compiled on a plain JVM and run on 577 messages: 0 differences | `tools/kotlin-parity/`, workflow *Tests* |
 | The Android app builds and its unit tests pass | GitHub Actions | workflow *Android debug APK* |
 | On Android, the background agent alerts without the app being opened, and stays quiet on an ordinary message | An emulator in CI receives a fake SMS; the job fails unless exactly one alert appears; screenshots, a recording and the notification text are saved | `docs/proof/`, workflow *Android on an emulator* (see the note below the table) |
 | The message text is not stored | A test reads the database columns; the Android history stores only the app, the time and Shomer's own explanation | `tests/test_server.py`, `History.kt` |

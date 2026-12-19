@@ -108,6 +108,8 @@ class LinkReport:
     real_domain: str = ""  # the part of the address that decides who owns it
     official_domain: str = ""  # the official address of the organisation the link claims or imitates
     org_name: str = ""  # that organisation's name
+    shortener: bool = False  # a link shortener hides the real destination
+    app_store: bool = False  # a link to an app store page, not to the sender's site
 
 
 @dataclass
@@ -224,6 +226,22 @@ def _redirects(tail: str) -> bool:
         return True
     m = _REDIRECT_PARAM.search(d)
     return bool(m) and m.group(2).lower() not in _FILE_EXT
+
+
+_REDIRECT_HOST = re.compile(r"(?:https?:)?(?://|\\\\)([^/\\?#&\s;]+)", re.I)
+
+
+def _redirect_target(tail: str) -> str:
+    """The host a redirect inside the link points to, or "" when it cannot be read."""
+    d = _unquote_deep(tail)
+    m = _REDIRECT_HOST.search(d)
+    if m:
+        h = m.group(1).lower().rsplit("@", 1)[-1].split(":")[0].strip(".")
+        return h if "." in h else ""
+    m = _REDIRECT_PARAM.search(d)
+    if m and m.group(2).lower() not in _FILE_EXT:
+        return m.group(1).lower()
+    return ""
 
 
 def _token_hit(host: str, tokens: list) -> bool:
@@ -379,12 +397,18 @@ class Engine:
         if _IP_RE.match(host) or ":" in host:
             return LinkReport(url, host, Verdict.DONT_CLICK, reasons + ["הקישור פותח למספר ולא לכתובת אתר רגילה"])
         if host in self.neutral:
-            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + ["זה קישור לחנות אפליקציות ולא לאתר של השולח, ולכן לא בדקנו אותו"])
+            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + ["זה קישור לחנות אפליקציות ולא לאתר של השולח, ולכן לא בדקנו אותו"], app_store=True)
         official, matched = self._official_match(host)
         if official and not userinfo:
             if _redirects(parse_tail(url)):
-                return LinkReport(url, host, Verdict.CANT_VERIFY,
-                                  [f"הכתובת היא של {official.name_he}, אבל היא כוללת הפניה לכתובת אחרת, ולא ראינו לאן היא מובילה"], official.id)
+                target = _redirect_target(parse_tail(url))
+                target_org = self._official_org(target) if target else None
+                if target and (target_org is None or target_org.id != official.id):
+                    return LinkReport(url, host, Verdict.DONT_CLICK,
+                                      [f"הכתובת נראית של {official.name_he}, אבל היא מעבירה לכתובת אחרת: {target}"], official.id)
+                if not target:
+                    return LinkReport(url, host, Verdict.CANT_VERIFY,
+                                      [f"הכתובת היא של {official.name_he}, אבל היא כוללת הפניה לכתובת אחרת, ולא ראינו לאן היא מובילה"], official.id)
             prefixes = official.restricted_paths.get(matched)
             if prefixes and not any(parse_path(url).startswith(p) for p in prefixes):
                 return LinkReport(url, host, Verdict.CANT_VERIFY,
@@ -396,8 +420,8 @@ class Engine:
                 return LinkReport(url, host, Verdict.CANT_VERIFY,
                                   [f"הכתובת שייכת ל{official.name_he}, אבל ההודעה לא אומרת מי שלח אותה"], official.id)
             if official.id not in claimed_ids:
-                return LinkReport(url, host, Verdict.CANT_VERIFY,
-                                  ["ההודעה מציגה גוף אחד אבל הקישור שייך לגוף אחר: " + official.name_he], official.id)
+                return LinkReport(url, host, Verdict.DONT_CLICK,
+                                  ["ההודעה מציגה את עצמה כ" + ", ".join(o.name_he for o in claimed) + ", אבל הקישור שייך לגוף אחר: " + official.name_he], official.id)
             if not official.verified:
                 return LinkReport(url, host, Verdict.CANT_VERIFY,
                                   [f"הכתובת נראית כמו האתר של {official.name_he}, אבל הכתובת הרשמית עוד לא נבדקה אצלנו"], official.id)
@@ -409,8 +433,8 @@ class Engine:
                     return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + [f"הכתובת נראית קשורה ל{o.name_he}, אבל עוד לא אימתנו אותה"], o.id)
         if host in self.shorteners or registrable(host) in self.shorteners:
             if claimed:  # speaks as an organization yet hides where the link goes: not how a real sender behaves
-                return LinkReport(url, host, Verdict.DONT_CLICK, reasons + ["ההודעה מציגה את עצמה כ" + ", ".join(o.name_he for o in claimed) + ", אבל הקישור קצר ומסתיר לאן הוא מוביל"])
-            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + ["זה קישור קצר, ואי אפשר לראות לאן הוא באמת מוביל"])
+                return LinkReport(url, host, Verdict.DONT_CLICK, reasons + ["ההודעה מציגה את עצמה כ" + ", ".join(o.name_he for o in claimed) + ", אבל הקישור קצר ומסתיר לאן הוא מוביל"], shortener=True)
+            return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + ["זה קישור קצר, ואי אפשר לראות לאן הוא באמת מוביל"], shortener=True)
         if registrable(host) in self.common and not userinfo and not self._lookalike_of(host):
             return LinkReport(url, host, Verdict.CANT_VERIFY, reasons + ["זה קישור לאתר מוכר, לא לאתר של הגוף שהוזכר בהודעה, ולכן לא בדקנו אותו"])
         look = self._lookalike_of(host)

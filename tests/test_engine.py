@@ -41,7 +41,7 @@ def test_extracts_bare_domains_and_strips_punctuation():
 
 
 def test_unverified_directory_entry_never_yields_match():
-    r = E.check("פיקוד העורף https://www.oref.org.il")  # the Home Front Command is still unverified in the directory
+    r = E.check("ביט https://www.bitpay.co.il")  # Bit is still unverified in the directory
     assert r.verdict is Verdict.CANT_VERIFY
 
 
@@ -81,7 +81,9 @@ def test_matches_verdict_always_recommends_opening_app_yourself():
 
 
 def test_official_link_without_claimed_organization_never_matches():
-    assert E.check("Amazon: your order https://israelpost.co.il/x").verdict is Verdict.CANT_VERIFY
+    assert E.check("your order https://israelpost.co.il/x").verdict is Verdict.CANT_VERIFY
+    # a sender that names itself (Amazon) with another organization's link is blocked since 2026-12-19
+    assert E.check("Amazon: your order https://israelpost.co.il/x").verdict is Verdict.DONT_CLICK
 
 
 def test_phone_number_downgrades_a_match():
@@ -163,7 +165,7 @@ def test_link_only_official_address_is_recognised_but_message_not_vouched_for():
 
 
 def test_link_only_unverified_org_is_not_a_match():
-    assert Engine().check("https://www.oref.org.il/pay").verdict is not Verdict.MATCHES_OFFICIAL
+    assert Engine().check("https://www.bitpay.co.il/pay").verdict is not Verdict.MATCHES_OFFICIAL
 
 
 def test_breakdown_shows_real_vs_official_domain():
@@ -273,7 +275,7 @@ def test_stray_brackets_in_a_link_never_crash():
 
 def test_open_redirect_on_an_official_domain_is_not_a_match():
     r = E.check("בנק לאומי https://leumi.co.il/redirect?url=https://evil.test")
-    assert r.verdict is Verdict.CANT_VERIFY
+    assert r.verdict is Verdict.DONT_CLICK  # the target is read since 2026-12-19
 
 
 def test_dot_dot_in_a_restricted_path_does_not_pass():
