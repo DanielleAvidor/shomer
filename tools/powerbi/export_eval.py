@@ -14,8 +14,11 @@ row by construction: do not show it as a score.
 Usage:  python tools/powerbi/export_eval.py [output_dir]      (default: tools/powerbi/out)
 """
 import csv
+import datetime
+import hashlib
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -67,7 +70,8 @@ CATEGORY_HE = {
     "legit: cannot verify": ("לגיטימית: לא ניתן לאמת", "לגיטימית"),
     "legit: nothing to check": ("לגיטימית: אין מה לבדוק", "לגיטימית"),
 }
-# s103-s106 were added after the product critic found them on 2026-12-15 (their notes do not all say so); see docs/PRD.md
+# s103-s106 were added after the product critic found them on 2026-12-15 (their notes do not all say so); see docs/PRD.md.
+# Known limitation: a better fix is an explicit `origin` field in eval/corpus.jsonl.
 REVIEWER_IDS = {"s103", "s104", "s105", "s106"}
 BASIS_HE = {"link_and_signals": "קישור וניסוח", "link_only": "קישור בלבד", "signals_only": "ניסוח בלבד", "neither": "אף אחד"}
 # the answer as a viewer sees it: the verdict, with "can't verify" split by whether the SMS policy alerts
@@ -75,6 +79,40 @@ OUTCOME = {("dont_click", True): (1, "אל תלחצו"), ("cant_verify", True): 
            ("cant_verify", False): (3, "לא ניתן לאמת, בלי אזהרה"), ("matches_official", True): (4, "תואם לאתר הרשמי, עם אזהרה"),
            ("matches_official", False): (4, "תואם לאתר הרשמי"), ("not_applicable", False): (5, "אין מה לבדוק"),
            ("not_applicable", True): (5, "אין מה לבדוק"), ("dont_click", False): (1, "אל תלחצו")}
+
+
+# Why a scam was not blocked, from the engine's first reason (Hebrew text the engine writes).
+# (pattern, group, kind): kind "החלטה מכוונת" = the engine chose not to block on purpose; "פער לתיקון" = a gap to fix.
+REASON_GROUPS = [
+    (r"^הכתובת תואמת, אבל|מבקשת גם להתקשר", "כתובת אמיתית, וההודעה מבקשת כסף, פרטים או טלפון", "החלטה מכוונת"),
+    (r"אתר ממשלתי כללי", "אתר ממשלתי כללי (gov.il) שלא שייך לשולח", "החלטה מכוונת"),
+    (r"כוללת הפניה לכתובת אחרת", "כתובת אמיתית עם הפניה לכתובת אחרת", "פער לתיקון"),
+    (r"שייך לגוף אחר|לא אומרת מי שלח", "קישור של גוף אחר, או בלי שם שולח", "פער לתיקון"),
+    (r"קישור קצר", "קישור מקוצר", "פער לתיקון"),
+]
+
+
+def reason_group(verdict, reasons):
+    if verdict in ("dont_click", "not_applicable"):
+        return "", ""
+    first = reasons[0] if reasons else ""
+    for pattern, group, kind in REASON_GROUPS:
+        if re.search(pattern, first):
+            return group, kind
+    return "אחר", "לבדוק"
+
+
+def run_info():
+    def git(*args):
+        try:
+            return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
+        except Exception:
+            return ""
+    return {
+        "run_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "git_commit": git("rev-parse", "--short", "HEAD"),
+        "corpus_sha256": hashlib.sha256(CORPUS.read_bytes()).hexdigest()[:12],
+    }
 
 
 def load_corpus():
@@ -135,6 +173,8 @@ def main():
     engine = Engine()
     sig_meta = {s["id"]: s for s in json.loads(DIRECTORY.read_text(encoding="utf-8"))["signals"]}
 
+    run = run_info()
+    run_id = run["run_at_utc"].replace(":", "").replace("-", "")
     rows = []
     sig_rows = []
     fallback_ids = []
@@ -150,7 +190,9 @@ def main():
         signals = list(dict.fromkeys(res.signal_ids))  # one row per (message, signal)
         basis = evidence_basis(bool(res.links), bool(signals))
         alert = bool(should_alert(res))
+        rgroup, rkind = reason_group(verdict, res.reasons_he) if r["kind"] == "scam" else ("", "")
         rows.append({
+            "run_id": run_id,
             "id": r["id"],
             "kind": r["kind"],
             "origin": "reviewer" if (r["id"] in REVIEWER_IDS or re.search(r"critic|reviewer|red-team", note, re.I)) else "author",
@@ -177,6 +219,10 @@ def main():
             "evidence_basis_he": BASIS_HE[basis],
             "signals": ";".join(signals),
             "reasons": " | ".join(res.reasons_he),
+            "first_reason": res.reasons_he[0] if res.reasons_he else "",
+            "link_hosts": ";".join(dict.fromkeys(l.host or "" for l in res.links)),
+            "reason_group_he": rgroup,
+            "reason_kind_he": rkind,
             "note": note,
         })
         for sid in signals:
@@ -197,6 +243,9 @@ def main():
             w.writerows(data)
 
     write("messages.csv", list(rows[0].keys()), rows)
+    kinds_count = Counter(r["kind"] for r in rows)
+    write("run.csv", ["run_id", "run_at_utc", "git_commit", "corpus_sha256", "messages", "scams", "legit"],
+          [{"run_id": run_id, **run, "messages": len(rows), "scams": kinds_count["scam"], "legit": kinds_count["legit"]}])
     write("signals.csv", ["id", "signal", "signal_he", "signal_kind", "signal_weight"], sig_rows)
 
     summary = []
@@ -213,6 +262,9 @@ def main():
 
     kinds = Counter(r["kind"] for r in rows)
     print(f"wrote {len(rows)} messages ({kinds['scam']} scam, {kinds['legit']} legit), {len(sig_rows)} signal rows to {out}")
+    other = [r["id"] for r in rows if r["reason_group_he"] == "אחר"]
+    if other:
+        print("WARNING: no REASON_GROUPS pattern matched these unblocked messages: " + ", ".join(other), file=sys.stderr)
     if fallback_ids:
         print("WARNING: no note rule matched these rows, so their category was guessed from the engine's result "
               "(category_source = fallback). Check them or add a rule: " + ", ".join(fallback_ids), file=sys.stderr)
