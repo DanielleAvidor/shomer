@@ -1,6 +1,6 @@
 // Lets the installed app open and check messages without a connection.
 // It only stores this site's own files. It never stores a message and never makes a request to another site.
-const CACHE = "shomer-v1";
+const CACHE = "shomer-v2"; // bump when the Pyodide version changes, so installed apps drop the old runtime
 const HEAVY = /\/(pyodide|fonts|img)\//; // large and rarely changing: serve from the cache first
 
 self.addEventListener("install", () => self.skipWaiting());
