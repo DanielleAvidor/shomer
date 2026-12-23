@@ -4,7 +4,7 @@ Reviewed: README, PRD, HANDOFF, research notes, eval, engine/tests (135 pass loc
 
 ## What is genuinely good (short)
 - Honest framing is unusually strong: "never say safe", "links do not vouch for themselves", explicit "Not proven" section, the eval described as tautological, simulated users labelled as not research.
-- Real product thinking: the grandmother interview changed the design (she declined family alerts), PRD has a kill/pivot criterion, a cut list, and arithmetic on why 0/25 misses is not 95%.
+- Real product thinking: the first interview (P01) changed the design (she declined family alerts), PRD has a kill/pivot criterion, a cut list, and arithmetic on why 0/25 misses is not 95%.
 - Directory with provenance and a verified flag is a real product decision, not a gimmick. Kotlin/Python parity harness is rare and credible.
 
 ## REJECTS
@@ -23,7 +23,7 @@ Reviewed: README, PRD, HANDOFF, research notes, eval, engine/tests (135 pass loc
 
 7. MAJOR. Directory "verified" claims are not independently checkable. Sources are prose ("Walla 15.7.2025", "IEC statements quoted by Israel National News"), no URLs, no retrieval dates on all, and the README says "checked 2026-11-21" for 8 organizations added in a single commit (bce3299) that also did code changes. Verification of Israeli bank domains against "their own site" is the one thing the product's trust rests on. Demand: each entry gets `source_url`, `checked_on`, `checked_by`, and the evidence (a quote or screenshot path). Recheck IEC (verified via press, not the company) or mark it unverified. Also reconcile: Hapoalim `poalim.co.il` handling and `unconfirmed_domains` should be explained in one place.
 
-8. MAJOR. User research is thin and partly compromised, and the PRD reads as if it were not. Three people, one family, interviewer is the granddaughter, questions "prepared by Claude", answer options offered (leading), paraphrased not recorded. The repo says this in `docs/research/`, good, but README/HANDOFF call it "three interviews" and "ran the research". The grandmother said family alerts are "not needed"; the product's headline still sells the family loop and the Family tab. Demand: either reposition (independence-first, family opt-in as hypothesis) or show evidence for the family loop. Run at least 5 interviews with non-family older adults before claiming a beachhead; the survey exists but has 0 responses and its README mentions `WA_NUMBER` placeholder.
+8. MAJOR. User research is thin and partly compromised, and the PRD reads as if it were not. Three people, one family, interviewer is a relative, questions "prepared by Claude", answer options offered (leading), paraphrased not recorded. The repo says this in `docs/research/`, good, but README/HANDOFF call it "three interviews" and "ran the research". P01 said family alerts are "not needed"; the product's headline still sells the family loop and the Family tab. Demand: either reposition (independence-first, family opt-in as hypothesis) or show evidence for the family loop. Run at least 5 interviews with non-family older adults before claiming a beachhead; the survey exists but has 0 responses and its README mentions `WA_NUMBER` placeholder.
 
 9. MAJOR. Statistics in PRD are unsourced (2,639 cases / +27%, "hundreds of percent" rise). The PRD admits it, which is honest but a PM artifact whose problem-size slide has no links is weak. Demand: primary-source links (Israel Police, Bank of Israel, INCD) or delete the numbers. Add one real incident from the family (PRD says "to add").
 
@@ -31,16 +31,16 @@ Reviewed: README, PRD, HANDOFF, research notes, eval, engine/tests (135 pass loc
 
 11. MINOR. The evaluation script prints "Scams not reported as matches official: 28/28". That is a metric designed to look like 100% while not being a catch rate (results.md says so in parentheses). Detection is 20/28 hard blocks on self-written data. Lead with 20/28 and "7 of 12 legit messages get 'can't verify'" (58% friction). That friction number, not the zero false alarms, is the real product problem for an elderly user, and the PRD target (<=2% false alarms) says nothing about it. Demand: add a friction target and discuss it.
 
-12. MINOR. Competitive section is "desk research, not hands-on" and the differentiation bet (verified official route) is not tested against the obvious competitor the grandmother already uses: asking a chatbot. Demand: run the same 20 messages through a general chatbot and Google Messages and show the table, even with n=20.
+12. MINOR. Competitive section is "desk research, not hands-on" and the differentiation bet (verified official route) is not tested against the obvious competitor P01 already uses: asking a chatbot. Demand: run the same 20 messages through a general chatbot and Google Messages and show the table, even with n=20.
 
 13. MINOR. Scope smell. Python engine, Kotlin engine, notification listener, advisor extension point, survey with Apps Script, brand kit, SVG illustration, Claude design canvas link (external, not reproducible, claude.ai artifact URL in a CV repo). For a PM role this reads as engineering sprawl produced by a code generator. The cut list is good; apply it to the repo itself: remove advisor.py ("no real advisor included"), GuardianClient (not built backend), and the artifact link.
 
 ## Where the candidate is exposed in the interview (questions I would ask)
 - "Walk me through commit 7d87b79 (notification-listener agent). Which parts did you write? Explain the alert policy thresholds without looking." If she cannot explain `agent.py`, the project is a liability.
 - "The app crashed on the emulator twice today on regex flags. What does that tell you about the claim 'statically reviewed'?"
-- "Your grandmother said family alerts are 'not needed'. Why is the Family tab in v1?"
+- "P01 said family alerts are 'not needed'. Why is the Family tab in v1?"
 - "Seven of twelve legitimate messages get 'can't verify'. How many such warnings before she ignores Shomer? What is your metric and your threshold?"
-- "A sideloaded debug APK, SMS-receive permission, notification access, restricted settings. How does your grandmother install this? Who is the buyer, how does it ship, why will Google Play allow it?"
+- "A sideloaded debug APK, SMS-receive permission, notification access, restricted settings. How does P01 install this? Who is the buyer, how does it ship, why will Google Play allow it?"
 - "Your engine only knows 16 organizations. What happens on the 17th? Who maintains the directory and who is liable for a wrong 'matches official'?"
 - "Which three decisions did you change after real user input, and which after AI-persona input?"
 - "What would you cut if you had two weeks?" (She has a cut list; test whether it is a real prioritization or a README section.)
