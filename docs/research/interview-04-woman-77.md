@@ -1,11 +1,11 @@
-# Interview 04: a friend's grandmother (77)
+# Interview 04: P04, a woman aged 77 (outside the family)
 
 Date: 2026-11-27. Not a relative of the builder, so this is the first person outside the family. Notes are the builder's summary; no recording, no verbatim quotes.
 
 ## What she said
 - In the recent past she tapped two phishing links and once also entered her credit card details.
 - She did not know the messages were fake, so she did not ask anyone before acting.
-- When something looks suspicious to her, she sends it to her granddaughter.
+- When something looks suspicious to her, she sends it to a younger relative.
 - The difficulty: she often cannot tell, because the messages usually imitate services she already uses regularly, such as Israel Post.
 
 ## What it changes
